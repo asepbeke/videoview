@@ -1,10 +1,10 @@
-import { s as sanitize_props, a as spread_props, b as slot, c as store_get, f as ensure_array_like, u as unsubscribe_stores } from "../../../chunks/index.js";
+import { s as sanitize_props, a as spread_props, b as slot, i as store_get, e as ensure_array_like, u as unsubscribe_stores } from "../../../chunks/index.js";
 import { h as historyStore } from "../../../chunks/storage.js";
 import { T as Trash_2, V as VideoCard } from "../../../chunks/VideoCard.js";
-import { H as History } from "../../../chunks/history.js";
 import { I as Icon } from "../../../chunks/Icon.js";
+import { C as Clock } from "../../../chunks/clock.js";
 import { F as Film } from "../../../chunks/film.js";
-function Clock($$renderer, $$props) {
+function History($$renderer, $$props) {
   const $$sanitized_props = sanitize_props($$props);
   /**
    * @license lucide-svelte v0.475.0 - ISC
@@ -27,18 +27,22 @@ function Clock($$renderer, $$props) {
    *
    */
   const iconNode = [
-    ["circle", { "cx": "12", "cy": "12", "r": "10" }],
-    ["polyline", { "points": "12 6 12 12 16 14" }]
+    [
+      "path",
+      { "d": "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }
+    ],
+    ["path", { "d": "M3 3v5h5" }],
+    ["path", { "d": "M12 7v5l4 2" }]
   ];
   Icon($$renderer, spread_props([
-    { name: "clock" },
+    { name: "history" },
     $$sanitized_props,
     {
       /**
-       * @component @name Clock
+       * @component @name History
        * @description Lucide SVG icon component, renders SVG Element with children.
        *
-       * @preview ![img](data:image/svg+xml;base64,PHN2ZyAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iIzAwMCIgc3R5bGU9ImJhY2tncm91bmQtY29sb3I6ICNmZmY7IGJvcmRlci1yYWRpdXM6IDJweCIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIgLz4KICA8cG9seWxpbmUgcG9pbnRzPSIxMiA2IDEyIDEyIDE2IDE0IiAvPgo8L3N2Zz4K) - https://lucide.dev/icons/clock
+       * @preview ![img](data:image/svg+xml;base64,PHN2ZyAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogIHdpZHRoPSIyNCIKICBoZWlnaHQ9IjI0IgogIHZpZXdCb3g9IjAgMCAyNCAyNCIKICBmaWxsPSJub25lIgogIHN0cm9rZT0iIzAwMCIgc3R5bGU9ImJhY2tncm91bmQtY29sb3I6ICNmZmY7IGJvcmRlci1yYWRpdXM6IDJweCIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMyAxMmE5IDkgMCAxIDAgOS05IDkuNzUgOS43NSAwIDAgMC02Ljc0IDIuNzRMMyA4IiAvPgogIDxwYXRoIGQ9Ik0zIDN2NWg1IiAvPgogIDxwYXRoIGQ9Ik0xMiA3djVsNCAyIiAvPgo8L3N2Zz4K) - https://lucide.dev/icons/history
        * @see https://lucide.dev/guide/packages/lucide-svelte - Documentation
        *
        * @param {Object} props - Lucide icons props and any valid SVG attribute

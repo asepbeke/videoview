@@ -5,25 +5,29 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#07090e',
+        background: '#090e15',
+        canvas: '#0c121b',
+        sidebar: '#080d13',
         surface: {
-          DEFAULT: '#0f1420',
-          elevated: '#161c2c',
-          border: 'rgba(255, 255, 255, 0.08)'
+          DEFAULT: '#111923',
+          card: '#141d28',
+          elevated: '#182433',
+          border: 'rgba(255, 255, 255, 0.07)'
         },
-        brand: {
-          purple: '#8b5cf6',
-          indigo: '#6366f1',
-          blue: '#3b82f6',
-          cyan: '#06b6d4'
+        nexify: {
+          teal: '#00e5b0',
+          cyan: '#00d2aa',
+          hover: '#05f5be',
+          dark: '#072421',
+          dim: 'rgba(0, 229, 176, 0.15)'
         }
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
       },
       boxShadow: {
-        'glow': '0 0 30px -5px rgba(99, 102, 241, 0.35)',
-        'glow-purple': '0 0 30px -5px rgba(139, 92, 246, 0.35)'
+        'teal-glow': '0 0 25px -4px rgba(0, 229, 176, 0.4)',
+        'card-soft': '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
       }
     }
   },

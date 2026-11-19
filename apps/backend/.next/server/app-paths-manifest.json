@@ -1,14 +1,12 @@
 {
+  "/api/sources/route": "app/api/sources/route.js",
+  "/api/videos/route": "app/api/videos/route.js",
+  "/api/videos/[id]/route": "app/api/videos/[id]/route.js",
+  "/api/health/route": "app/api/health/route.js",
+  "/api/videos/featured/route": "app/api/videos/featured/route.js",
+  "/api/videos/[id]/playback/route": "app/api/videos/[id]/playback/route.js",
+  "/api/search/route": "app/api/search/route.js",
   "/api/categories/route": "app/api/categories/route.js",
   "/api/favorites/route": "app/api/favorites/route.js",
-  "/api/health/route": "app/api/health/route.js",
-  "/api/history/route": "app/api/history/route.js",
-  "/api/search/route": "app/api/search/route.js",
-  "/api/sources/route": "app/api/sources/route.js",
-  "/api/videos/[id]/playback/route": "app/api/videos/[id]/playback/route.js",
-  "/api/videos/[id]/route": "app/api/videos/[id]/route.js",
-  "/api/videos/featured/route": "app/api/videos/featured/route.js",
-  "/api/videos/recent/route": "app/api/videos/recent/route.js",
-  "/api/videos/related/[id]/route": "app/api/videos/related/[id]/route.js",
-  "/api/videos/route": "app/api/videos/route.js"
+  "/api/history/route": "app/api/history/route.js"
 }

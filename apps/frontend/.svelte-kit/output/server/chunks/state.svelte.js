@@ -1,5 +1,5 @@
 import "clsx";
-import { o as noop } from "./index.js";
+import { n as noop } from "./equality.js";
 import "./exports.js";
 import "@sveltejs/kit/internal/server";
 import "./root.js";

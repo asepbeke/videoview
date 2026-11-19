@@ -1,4 +1,4 @@
-import { s as sanitize_props, a as spread_props, b as slot, d as attr, e as escape_html, g as attr_class, f as ensure_array_like, i as bind_props } from "../../../chunks/index.js";
+import { s as sanitize_props, a as spread_props, b as slot, c as attr, f as escape_html, d as attr_class, e as ensure_array_like, j as bind_props } from "../../../chunks/index.js";
 import "@sveltejs/kit/internal";
 import "../../../chunks/exports.js";
 import "../../../chunks/utils.js";

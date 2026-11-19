@@ -115,7 +115,7 @@ const options = {
     ` + head + '\n  </head>\n  <body data-sveltekit-preload-data="hover" class="bg-[#07090e] text-slate-100 min-h-screen antialiased selection:bg-indigo-600 selection:text-white">\n    <div style="display: contents">' + body + "</div>\n  </body>\n</html>\n",
     error
   },
-  version_hash: "16h79ge"
+  version_hash: "fug0l3"
 };
 async function get_hooks() {
   let handle;

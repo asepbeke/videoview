@@ -1,4 +1,5 @@
 import { clsx as clsx$1 } from "clsx";
+import { d as define_property, r as run_all, o as object_prototype, b as array_prototype, g as get_descriptor, c as get_prototype_of, i as is_array, e as is_extensible, n as noop, h as deferred, j as includes, k as safe_equals, l as equals, m as index_of, p as has_own_property, q as push_array } from "./equality.js";
 import * as devalue from "devalue";
 const DERIVED = 1 << 1;
 const EFFECT = 1 << 2;
@@ -38,56 +39,6 @@ const STALE_REACTION = new class StaleReactionError extends Error {
 }();
 const COMMENT_NODE = 8;
 const DEV = false;
-var is_array = Array.isArray;
-var index_of = Array.prototype.indexOf;
-var includes = Array.prototype.includes;
-var array_from = Array.from;
-var define_property = Object.defineProperty;
-var get_descriptor = Object.getOwnPropertyDescriptor;
-var object_prototype = Object.prototype;
-var array_prototype = Array.prototype;
-var get_prototype_of = Object.getPrototypeOf;
-var is_extensible = Object.isExtensible;
-var has_own_property = Object.prototype.hasOwnProperty;
-const noop = () => {
-};
-function run_all(arr) {
-  for (var i = 0; i < arr.length; i++) {
-    arr[i]();
-  }
-}
-function push_array(array, items) {
-  for (var i = 0; i < items.length; i++) {
-    array.push(items[i]);
-  }
-}
-function deferred() {
-  var resolve;
-  var reject;
-  var promise = new Promise((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-}
-function fallback(value, fallback2, lazy = false) {
-  return value === void 0 ? lazy ? (
-    /** @type {() => V} */
-    fallback2()
-  ) : (
-    /** @type {V} */
-    fallback2
-  ) : value;
-}
-function equals(value) {
-  return value === this.v;
-}
-function safe_not_equal(a, b) {
-  return a != a ? b == b : a !== b || a !== null && typeof a === "object" || typeof a === "function";
-}
-function safe_equals(value) {
-  return !safe_not_equal(value, this.v);
-}
 function lifecycle_outside_component(name) {
   {
     throw new Error(`https://svelte.dev/e/lifecycle_outside_component`);
@@ -3536,80 +3487,75 @@ function derived(fn) {
   };
 }
 export {
-  component_context as $,
-  set_active_reaction as A,
-  set_active_effect as B,
+  svelte_boundary_reset_onerror as $,
+  effect_tracking as A,
+  get as B,
   COMMENT_NODE as C,
   DEV as D,
-  active_reaction as E,
-  active_effect as F,
-  effect_tracking as G,
+  render_effect as E,
+  source as F,
+  untrack as G,
   HYDRATION_ERROR as H,
-  get as I,
-  render_effect as J,
-  source as K,
-  untrack as L,
-  increment as M,
-  queue_micro_task as N,
-  BOUNDARY_EFFECT as O,
-  block as P,
-  branch as Q,
-  DESTROYED as R,
-  DESTROYING as S,
-  create_text as T,
-  invoke_error_boundary as U,
-  current_batch as V,
-  pause_effect as W,
-  move_effect as X,
-  defer_effect as Y,
-  set_component_context as Z,
-  Batch as _,
+  increment as I,
+  queue_micro_task as J,
+  BOUNDARY_EFFECT as K,
+  block as L,
+  branch as M,
+  DESTROYED as N,
+  DESTROYING as O,
+  create_text as P,
+  invoke_error_boundary as Q,
+  current_batch as R,
+  pause_effect as S,
+  move_effect as T,
+  defer_effect as U,
+  set_component_context as V,
+  Batch as W,
+  component_context as X,
+  internal_set as Y,
+  destroy_effect as Z,
+  svelte_boundary_reset_noop as _,
   spread_props as a,
-  internal_set as a0,
-  destroy_effect as a1,
-  svelte_boundary_reset_noop as a2,
-  svelte_boundary_reset_onerror as a3,
-  EFFECT_TRANSPARENT as a4,
-  EFFECT_PRESERVED as a5,
-  init_operations as a6,
-  get_first_child as a7,
-  hydration_failed as a8,
-  clear_text_content as a9,
-  component_root as aa,
-  array_from as ab,
-  is_passive_event as ac,
-  push$1 as ad,
-  mark_as_component as ae,
-  pop$1 as af,
-  set as ag,
-  LEGACY_PROPS as ah,
-  flushSync as ai,
-  mutable_source as aj,
-  render as ak,
-  setContext as al,
+  EFFECT_TRANSPARENT as a0,
+  EFFECT_PRESERVED as a1,
+  init_operations as a2,
+  get_first_child as a3,
+  hydration_failed as a4,
+  clear_text_content as a5,
+  component_root as a6,
+  is_passive_event as a7,
+  push$1 as a8,
+  mark_as_component as a9,
+  pop$1 as aa,
+  set as ab,
+  LEGACY_PROPS as ac,
+  flushSync as ad,
+  mutable_source as ae,
+  render as af,
+  setContext as ag,
   slot as b,
-  store_get as c,
-  attr as d,
-  escape_html as e,
-  ensure_array_like as f,
-  attr_class as g,
+  attr as c,
+  attr_class as d,
+  ensure_array_like as e,
+  escape_html as f,
+  getContext as g,
   derived as h,
-  bind_props as i,
-  fallback as j,
+  store_get as i,
+  bind_props as j,
   attributes as k,
   clsx as l,
   element as m,
-  getContext as n,
-  noop as o,
-  safe_not_equal as p,
-  hydration_mismatch as q,
+  hydration_mismatch as n,
+  HYDRATION_END as o,
+  HYDRATION_START as p,
+  HYDRATION_START_ELSE as q,
   rest_props as r,
   sanitize_props as s,
-  HYDRATION_END as t,
+  HYDRATION_START_FAILED as t,
   unsubscribe_stores as u,
-  HYDRATION_START as v,
-  HYDRATION_START_ELSE as w,
-  HYDRATION_START_FAILED as x,
-  get_next_sibling as y,
-  define_property as z
+  get_next_sibling as v,
+  set_active_reaction as w,
+  set_active_effect as x,
+  active_reaction as y,
+  active_effect as z
 };
