@@ -1,0 +1,279 @@
+{
+  "../../node_modules/@sveltejs/kit/src/runtime/app/server/remote/index.js": {
+    "file": "remote-entry.js",
+    "name": "remote-entry",
+    "src": "../../node_modules/@sveltejs/kit/src/runtime/app/server/remote/index.js",
+    "isEntry": true,
+    "imports": [
+      "_utils2.js",
+      "_server.js"
+    ]
+  },
+  "../../node_modules/@sveltejs/kit/src/runtime/components/svelte-5/error.svelte": {
+    "file": "entries/fallbacks/error.svelte.js",
+    "name": "entries/fallbacks/error.svelte",
+    "src": "../../node_modules/@sveltejs/kit/src/runtime/components/svelte-5/error.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_state.svelte.js",
+      "_exports.js",
+      "_utils.js",
+      "_root.js"
+    ]
+  },
+  "../../node_modules/@sveltejs/kit/src/runtime/server/index.js": {
+    "file": "index.js",
+    "name": "index",
+    "src": "../../node_modules/@sveltejs/kit/src/runtime/server/index.js",
+    "isEntry": true,
+    "imports": [
+      "_utils2.js",
+      "_index.js",
+      "_server.js",
+      "_exports.js",
+      "_utils.js",
+      "_index2.js",
+      "_internal.js"
+    ]
+  },
+  ".svelte-kit/generated/server/internal.js": {
+    "file": "internal.js",
+    "name": "internal",
+    "src": ".svelte-kit/generated/server/internal.js",
+    "isEntry": true,
+    "imports": [
+      "_root.js",
+      "_server.js",
+      "_internal.js"
+    ]
+  },
+  "_Icon.js": {
+    "file": "chunks/Icon.js",
+    "name": "Icon",
+    "imports": [
+      "_index.js"
+    ]
+  },
+  "_VideoCard.js": {
+    "file": "chunks/VideoCard.js",
+    "name": "VideoCard",
+    "imports": [
+      "_index.js",
+      "_Icon.js",
+      "_storage.js",
+      "_bookmark.js"
+    ]
+  },
+  "_bookmark.js": {
+    "file": "chunks/bookmark.js",
+    "name": "bookmark",
+    "imports": [
+      "_index.js",
+      "_Icon.js"
+    ]
+  },
+  "_chart-no-axes-column.js": {
+    "file": "chunks/chart-no-axes-column.js",
+    "name": "chart-no-axes-column",
+    "imports": [
+      "_index.js",
+      "_Icon.js"
+    ]
+  },
+  "_client.js": {
+    "file": "chunks/client.js",
+    "name": "client"
+  },
+  "_exports.js": {
+    "file": "chunks/exports.js",
+    "name": "exports"
+  },
+  "_film.js": {
+    "file": "chunks/film.js",
+    "name": "film",
+    "imports": [
+      "_index.js",
+      "_Icon.js"
+    ]
+  },
+  "_history.js": {
+    "file": "chunks/history.js",
+    "name": "history",
+    "imports": [
+      "_index.js",
+      "_Icon.js"
+    ]
+  },
+  "_index.js": {
+    "file": "chunks/index.js",
+    "name": "index"
+  },
+  "_index2.js": {
+    "file": "chunks/index2.js",
+    "name": "index",
+    "imports": [
+      "_index.js"
+    ]
+  },
+  "_internal.js": {
+    "file": "chunks/internal.js",
+    "name": "internal",
+    "imports": [
+      "_root.js",
+      "_server.js"
+    ]
+  },
+  "_root.js": {
+    "file": "chunks/root.js",
+    "name": "root",
+    "imports": [
+      "_index.js"
+    ]
+  },
+  "_search.js": {
+    "file": "chunks/search.js",
+    "name": "search",
+    "imports": [
+      "_index.js",
+      "_Icon.js"
+    ]
+  },
+  "_server.js": {
+    "file": "chunks/server.js",
+    "name": "server"
+  },
+  "_state.svelte.js": {
+    "file": "chunks/state.svelte.js",
+    "name": "state.svelte",
+    "imports": [
+      "_index.js",
+      "_exports.js",
+      "_root.js"
+    ]
+  },
+  "_storage.js": {
+    "file": "chunks/storage.js",
+    "name": "storage",
+    "imports": [
+      "_index2.js"
+    ]
+  },
+  "_utils.js": {
+    "file": "chunks/utils.js",
+    "name": "utils"
+  },
+  "_utils2.js": {
+    "file": "chunks/utils2.js",
+    "name": "utils",
+    "imports": [
+      "_utils.js"
+    ]
+  },
+  "src/routes/+layout.svelte": {
+    "file": "entries/pages/_layout.svelte.js",
+    "name": "entries/pages/_layout.svelte",
+    "src": "src/routes/+layout.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_storage.js",
+      "_film.js",
+      "_Icon.js",
+      "_bookmark.js",
+      "_history.js",
+      "_chart-no-axes-column.js",
+      "_search.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_layout.DgYhc5aB.css"
+    ]
+  },
+  "src/routes/+page.svelte": {
+    "file": "entries/pages/_page.svelte.js",
+    "name": "entries/pages/_page.svelte",
+    "src": "src/routes/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_client.js",
+      "_storage.js"
+    ]
+  },
+  "src/routes/favorites/+page.svelte": {
+    "file": "entries/pages/favorites/_page.svelte.js",
+    "name": "entries/pages/favorites/_page.svelte",
+    "src": "src/routes/favorites/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_storage.js",
+      "_VideoCard.js",
+      "_bookmark.js",
+      "_film.js"
+    ]
+  },
+  "src/routes/history/+page.svelte": {
+    "file": "entries/pages/history/_page.svelte.js",
+    "name": "entries/pages/history/_page.svelte",
+    "src": "src/routes/history/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_storage.js",
+      "_VideoCard.js",
+      "_history.js",
+      "_Icon.js",
+      "_film.js"
+    ]
+  },
+  "src/routes/library/+page.svelte": {
+    "file": "entries/pages/library/_page.svelte.js",
+    "name": "entries/pages/library/_page.svelte",
+    "src": "src/routes/library/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_exports.js",
+      "_utils.js",
+      "_root.js",
+      "_state.svelte.js",
+      "_client.js",
+      "_search.js",
+      "_Icon.js",
+      "_storage.js",
+      "_film.js"
+    ]
+  },
+  "src/routes/stats/+page.svelte": {
+    "file": "entries/pages/stats/_page.svelte.js",
+    "name": "entries/pages/stats/_page.svelte",
+    "src": "src/routes/stats/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_client.js",
+      "_chart-no-axes-column.js"
+    ]
+  },
+  "src/routes/watch/[id]/+page.svelte": {
+    "file": "entries/pages/watch/_id_/_page.svelte.js",
+    "name": "entries/pages/watch/_id_/_page.svelte",
+    "src": "src/routes/watch/[id]/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_utils.js",
+      "_root.js",
+      "_state.svelte.js",
+      "_client.js",
+      "_storage.js"
+    ]
+  },
+  "virtual:__sveltekit/env": {
+    "file": "env.js",
+    "name": "env",
+    "src": "virtual:__sveltekit/env",
+    "isEntry": true
+  }
+}
