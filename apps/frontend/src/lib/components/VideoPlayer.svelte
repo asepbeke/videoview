@@ -116,7 +116,7 @@
         <button
           onclick={toggleFav}
           class={`p-2 rounded-xl border transition-all ${
-            isFav ? 'bg-indigo-600 text-white border-indigo-500 shadow-glow' : 'bg-surface text-slate-300 border-white/10 hover:text-white hover:bg-white/10'
+            isFav ? 'bg-rose-500 text-white border-rose-500 shadow-glow' : 'bg-surface text-slate-300 border-white/10 hover:text-white hover:bg-white/10'
           }`}
           title={isFav ? 'Remove from favorites' : 'Add to favorites'}
         >
@@ -167,14 +167,14 @@
           <AlertCircle class="w-12 h-12 text-amber-400 mb-3" />
           <h3 class="text-lg font-bold text-white mb-2">Embed Restricted by Provider</h3>
           <p class="text-sm text-slate-400 max-w-md mb-6">
-            Provider <span class="text-indigo-400 font-semibold">{video.provider}</span> may require viewing on its own domain.
+            Provider <span class="text-nexify-teal font-semibold">{video.provider}</span> may require viewing on its own domain.
           </p>
           <div class="flex flex-wrap gap-3">
             <a
               href={video.videoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-500 shadow-glow"
+              class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexify-teal text-[#091118] font-bold text-sm hover:bg-nexify-hover shadow-teal-glow"
             >
               <ExternalLink class="w-4 h-4" />
               <span>Open on {video.provider}</span>
@@ -204,7 +204,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase border backdrop-blur-md bg-white/5 border-white/10 text-indigo-300">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase border backdrop-blur-md bg-white/5 border-white/10 text-nexify-teal">
               {video.provider}
             </span>
             <span class="text-xs px-2 py-0.5 rounded bg-white/5 font-mono text-slate-400">
@@ -218,12 +218,12 @@
 
           <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-400 pt-1">
             <div class="flex items-center gap-1.5">
-              <User class="w-3.5 h-3.5 text-indigo-400" />
+              <User class="w-3.5 h-3.5 text-nexify-teal" />
               <span>Curator: <strong class="text-slate-200">{video.username || 'Anonymous'}</strong></span>
             </div>
             <span>•</span>
             <div class="flex items-center gap-1.5">
-              <Calendar class="w-3.5 h-3.5 text-indigo-400" />
+              <Calendar class="w-3.5 h-3.5 text-nexify-teal" />
               <span>Added: {video.createdAt}</span>
             </div>
           </div>
@@ -254,20 +254,20 @@
       </div>
     </div>
 
-    <!-- Related Videos Carousel/Grid -->
+    <!-- Related Videos Portrait Gallery Row -->
     {#if related.length > 0}
       <div class="mt-12">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2">
-            <Sparkles class="w-4 h-4 text-indigo-400" />
+            <Sparkles class="w-4 h-4 text-nexify-teal" />
             <h2 class="text-lg font-bold text-white tracking-tight">Related Releases</h2>
           </div>
           <span class="text-xs text-slate-500 font-mono">From {video.provider} & {video.username}</span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {#each related as item (item.id)}
-            <VideoCard video={item} compact={true} />
+            <VideoCard video={item} compact={true} layout="portrait" />
           {/each}
         </div>
       </div>

@@ -19,11 +19,11 @@
   <div class="flex items-center justify-between mb-8">
     <div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
-        <Bookmark class="w-6 h-6 text-indigo-500 fill-current" />
+        <Bookmark class="w-6 h-6 text-nexify-teal fill-current" />
         <span>My Watchlist</span>
       </h1>
       <p class="text-xs sm:text-sm text-slate-400 mt-1">
-        {$favoritesStore.length} saved video{$favoritesStore.length === 1 ? '' : 's'} stored in local browser state.
+        {$favoritesStore.length} saved video{$favoritesStore.length === 1 ? '' : 's'} stored in portrait poster gallery.
       </p>
     </div>
 
@@ -39,9 +39,9 @@
   </div>
 
   {#if $favoritesStore.length > 0}
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4">
       {#each $favoritesStore as video (video.id)}
-        <VideoCard {video} />
+        <VideoCard {video} layout="portrait" />
       {/each}
     </div>
   {:else}
@@ -49,11 +49,11 @@
       <Bookmark class="w-12 h-12 text-slate-600 mx-auto mb-3" />
       <h3 class="text-lg font-bold text-white mb-2">Your watchlist is empty</h3>
       <p class="text-sm text-slate-400 max-w-sm mx-auto mb-6">
-        Click the bookmark icon on any video card to save it for quick access later.
+        Click the heart/bookmark icon on any video card to save it for quick access later.
       </p>
       <a
         href="/library"
-        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition-all shadow-glow"
+        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-nexify-teal text-[#091118] text-sm font-bold hover:bg-nexify-hover transition-all shadow-teal-glow"
       >
         <Film class="w-4 h-4" />
         <span>Browse Videos</span>

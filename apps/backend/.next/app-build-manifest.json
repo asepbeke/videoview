@@ -10,15 +10,15 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/videos/recent/route.js"
     ],
-    "/api/sources/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/sources/route.js"
-    ],
     "/api/videos/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/api/videos/route.js"
+    ],
+    "/api/sources/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/sources/route.js"
     ],
     "/api/videos/[id]/route": [
       "static/chunks/webpack.js",
@@ -30,11 +30,6 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/health/route.js"
     ],
-    "/api/categories/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/categories/route.js"
-    ],
     "/api/videos/[id]/playback/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -44,6 +39,11 @@
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/api/search/route.js"
+    ],
+    "/api/categories/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/categories/route.js"
     ],
     "/api/favorites/route": [
       "static/chunks/webpack.js",

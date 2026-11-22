@@ -3,7 +3,7 @@ import { Play, Bookmark, Clock, User, ExternalLink } from 'lucide-react';
 import { isFavorite, toggleFavorite } from '../utils/storage';
 import { getProviderBadgeStyle, formatDate, FALLBACK_THUMBNAIL } from '../utils/videoHelper';
 
-export default function VideoCard({ video, onSelect, compact = false }) {
+export default function VideoCard({ video, onSelect, compact = false, layout = 'portrait' }) {
   const [favorite, setFavorite] = useState(() => isFavorite(video.id));
   const [imgError, setImgError] = useState(false);
 
@@ -23,16 +23,16 @@ export default function VideoCard({ video, onSelect, compact = false }) {
   return (
     <div 
       onClick={() => onSelect(video)}
-      className="group relative flex flex-col bg-surface rounded-xl overflow-hidden border border-white/5 hover:border-indigo-500/40 hover:shadow-glow transition-all duration-300 cursor-pointer"
+      className="group relative flex flex-col bg-surface rounded-2xl overflow-hidden border border-white/5 hover:border-indigo-500/40 hover:shadow-glow transition-all duration-300 cursor-pointer"
     >
-      {/* Thumbnail Aspect Ratio 16:9 */}
-      <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
+      {/* Thumbnail: Portrait aspect-[2/3] or Landscape aspect-video */}
+      <div className={`relative w-full overflow-hidden bg-slate-900 ${layout === 'portrait' ? 'aspect-[2/3]' : 'aspect-video'}`}>
         <img
           src={imgError || !video.thumbnailUrl ? FALLBACK_THUMBNAIL : video.thumbnailUrl}
           alt={video.title}
           loading="lazy"
           onError={handleImageError}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
         />
 
         {/* Gradient Overlay */}
@@ -73,10 +73,10 @@ export default function VideoCard({ video, onSelect, compact = false }) {
       </div>
 
       {/* Video Info Body */}
-      <div className={`flex flex-col p-3.5 flex-1 justify-between ${compact ? 'gap-1' : 'gap-2'}`}>
+      <div className={`flex flex-col p-3 flex-1 justify-between ${compact ? 'gap-1' : 'gap-1.5'}`}>
         <div>
           <h3 
-            className="text-xs sm:text-sm font-semibold text-slate-100 line-clamp-2 group-hover:text-indigo-300 transition-colors"
+            className="text-xs sm:text-sm font-semibold text-slate-100 line-clamp-2 leading-snug group-hover:text-indigo-300 transition-colors"
             title={video.title}
           >
             {video.title}

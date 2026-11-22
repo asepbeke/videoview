@@ -63,8 +63,8 @@ function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     var $$store_subs;
     $$renderer2.push(`<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"><div class="flex items-center justify-between mb-8"><div><h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">`);
-    History($$renderer2, { class: "w-6 h-6 text-indigo-500" });
-    $$renderer2.push(`<!----> <span>Watch History</span></h1> <p class="text-xs sm:text-sm text-slate-400 mt-1">Videos you have watched or previewed recently in this browser session.</p></div> `);
+    History($$renderer2, { class: "w-6 h-6 text-nexify-teal" });
+    $$renderer2.push(`<!----> <span>Watch History</span></h1> <p class="text-xs sm:text-sm text-slate-400 mt-1">Videos you have watched or previewed recently in portrait poster gallery.</p></div> `);
     if (store_get($$store_subs ??= {}, "$historyStore", historyStore).length > 0) {
       $$renderer2.push(`<!--[0--><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all">`);
       Trash_2($$renderer2, { class: "w-3.5 h-3.5" });
@@ -74,17 +74,17 @@ function _page($$renderer, $$props) {
     }
     $$renderer2.push(`<!--]--></div> `);
     if (store_get($$store_subs ??= {}, "$historyStore", historyStore).length > 0) {
-      $$renderer2.push(`<!--[0--><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"><!--[-->`);
+      $$renderer2.push(`<!--[0--><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4"><!--[-->`);
       const each_array = ensure_array_like(store_get($$store_subs ??= {}, "$historyStore", historyStore));
       for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
         let video = each_array[$$index];
-        VideoCard($$renderer2, { video });
+        VideoCard($$renderer2, { video, layout: "portrait" });
       }
       $$renderer2.push(`<!--]--></div>`);
     } else {
       $$renderer2.push(`<!--[-1--><div class="glass-panel rounded-2xl p-12 text-center border border-white/10 my-8">`);
       Clock($$renderer2, { class: "w-12 h-12 text-slate-600 mx-auto mb-3" });
-      $$renderer2.push(`<!----> <h3 class="text-lg font-bold text-white mb-2">No watch history yet</h3> <p class="text-sm text-slate-400 max-w-sm mx-auto mb-6">Videos you open and play will automatically appear here so you can easily resume watching.</p> <a href="/library" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition-all shadow-glow">`);
+      $$renderer2.push(`<!----> <h3 class="text-lg font-bold text-white mb-2">No watch history yet</h3> <p class="text-sm text-slate-400 max-w-sm mx-auto mb-6">Videos you open and play will automatically appear here so you can easily resume watching.</p> <a href="/library" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-nexify-teal text-[#091118] text-sm font-bold hover:bg-nexify-hover transition-all shadow-teal-glow">`);
       Film($$renderer2, { class: "w-4 h-4" });
       $$renderer2.push(`<!----> <span>Start Watching</span></a></div>`);
     }

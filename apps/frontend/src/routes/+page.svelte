@@ -26,7 +26,7 @@
         continueVideos = featRes.data.slice(1, 7);
       }
       if (recRes.success && recRes.data) {
-        youMightLikeVideos = recRes.data.slice(0, 5);
+        youMightLikeVideos = recRes.data.slice(0, 7);
         if (continueVideos.length < 6) {
           continueVideos = recRes.data.slice(0, 6);
         }
@@ -60,7 +60,7 @@
     <!-- Middle Row: Continue Watching Section -->
     <ContinueWatchingSection videos={continueVideos} />
 
-    <!-- Bottom Row: You Might Like -->
+    <!-- Bottom Row: You Might Like (Portrait Gallery Grid) -->
     {#if youMightLikeVideos.length > 0}
       <section class="mt-8">
         <div class="flex items-center justify-between mb-4 px-1">
@@ -69,9 +69,9 @@
             View all
           </a>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-4">
           {#each youMightLikeVideos as video (video.id)}
-            <VideoCard {video} />
+            <VideoCard {video} layout="portrait" />
           {/each}
         </div>
       </section>

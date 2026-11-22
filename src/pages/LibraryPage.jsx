@@ -108,10 +108,10 @@ export default function LibraryPage({ onSelectVideo, initialProvider = '', initi
 
       {/* Loading Skeletons */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-          {[...Array(24)].map((_, idx) => (
-            <div key={idx} className="flex flex-col bg-surface rounded-xl overflow-hidden border border-white/5 animate-pulse">
-              <div className="aspect-video bg-slate-800/60 w-full" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4">
+          {[...Array(28)].map((_, idx) => (
+            <div key={idx} className="flex flex-col bg-surface rounded-2xl overflow-hidden border border-white/5 animate-pulse">
+              <div className="aspect-[2/3] bg-slate-800/60 w-full" />
               <div className="p-3 space-y-2">
                 <div className="h-3.5 bg-slate-800/80 rounded w-5/6" />
                 <div className="h-3 bg-slate-800/40 rounded w-1/2" />
@@ -120,12 +120,13 @@ export default function LibraryPage({ onSelectVideo, initialProvider = '', initi
           ))}
         </div>
       ) : videos.length > 0 ? (
-        /* Video Cards Grid */
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+        /* Video Cards Grid - Portrait Gallery */
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4">
           {videos.map((video) => (
             <VideoCard
               key={video.id}
               video={video}
+              layout="portrait"
               onSelect={onSelectVideo}
             />
           ))}

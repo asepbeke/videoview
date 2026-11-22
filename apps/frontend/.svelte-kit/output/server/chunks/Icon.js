@@ -1,4 +1,4 @@
-import { s as sanitize_props, r as rest_props, k as attributes, l as clsx, e as ensure_array_like, m as element, b as slot, j as bind_props } from "./index.js";
+import { s as sanitize_props, r as rest_props, l as attributes, k as clsx, e as ensure_array_like, m as element, b as slot, j as bind_props } from "./index.js";
 import { f as fallback } from "./equality.js";
 /**
  * @license lucide-svelte v0.475.0 - ISC

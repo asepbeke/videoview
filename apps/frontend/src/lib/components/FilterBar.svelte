@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { Search, ArrowUpDown, X, Layers } from 'lucide-svelte';
+  import { Search, ArrowUpDown, X, Layers, RectangleVertical, RectangleHorizontal } from 'lucide-svelte';
 
   let {
     search = $bindable(''),
     selectedSource = $bindable(''),
     sort = $bindable('newest'),
+    viewMode = $bindable<'portrait' | 'landscape'>('portrait'),
     sources = [],
     totalResults = 0,
     onReset
@@ -12,6 +13,7 @@
     search: string;
     selectedSource: string;
     sort: string;
+    viewMode?: 'portrait' | 'landscape';
     sources: { source: string; count: number }[];
     totalResults: number;
     onReset?: () => void;
@@ -27,7 +29,7 @@
         type="text"
         bind:value={search}
         placeholder="Search by title, keyword, or curator..."
-        class="w-full bg-surface border border-white/10 rounded-xl pl-9 pr-9 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all"
+        class="w-full bg-surface border border-white/10 rounded-xl pl-9 pr-9 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-nexify-teal/50 focus:ring-1 focus:ring-nexify-teal/30 transition-all"
       />
       {#if search}
         <button
@@ -40,8 +42,38 @@
     </div>
 
     <div class="flex items-center gap-3 shrink-0">
+      <!-- Layout Orientation Switcher: Portrait vs Landscape -->
+      <div class="flex items-center bg-surface border border-white/10 rounded-xl p-1 gap-1">
+        <button
+          type="button"
+          onclick={() => (viewMode = 'portrait')}
+          class={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            viewMode === 'portrait'
+              ? 'bg-nexify-teal text-[#091118] font-bold shadow-teal-glow'
+              : 'text-slate-400 hover:text-white'
+          }`}
+          title="Portrait Gallery Mode"
+        >
+          <RectangleVertical class="w-3.5 h-3.5" />
+          <span class="hidden sm:inline">Portrait</span>
+        </button>
+        <button
+          type="button"
+          onclick={() => (viewMode = 'landscape')}
+          class={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            viewMode === 'landscape'
+              ? 'bg-nexify-teal text-[#091118] font-bold shadow-teal-glow'
+              : 'text-slate-400 hover:text-white'
+          }`}
+          title="Landscape Mode"
+        >
+          <RectangleHorizontal class="w-3.5 h-3.5" />
+          <span class="hidden sm:inline">Landscape</span>
+        </button>
+      </div>
+
       <div class="flex items-center gap-2 bg-surface border border-white/10 rounded-xl px-3 py-2">
-        <ArrowUpDown class="w-3.5 h-3.5 text-indigo-400" />
+        <ArrowUpDown class="w-3.5 h-3.5 text-nexify-teal" />
         <select
           bind:value={sort}
           class="bg-transparent text-xs sm:text-sm text-slate-200 focus:outline-none cursor-pointer"
@@ -54,7 +86,7 @@
       </div>
 
       <div class="px-3 py-2 rounded-xl bg-surface border border-white/10 text-xs font-mono text-slate-400">
-        <span class="text-indigo-400 font-bold">{totalResults.toLocaleString()}</span> videos
+        <span class="text-nexify-teal font-bold">{totalResults.toLocaleString()}</span> videos
       </div>
     </div>
   </div>
@@ -65,7 +97,7 @@
       onclick={() => (selectedSource = '')}
       class={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
         selectedSource === ''
-          ? 'bg-indigo-600 text-white shadow-glow'
+          ? 'bg-nexify-teal text-[#091118] font-bold shadow-teal-glow'
           : 'bg-surface text-slate-400 border border-white/5 hover:text-white hover:bg-white/5'
       }`}
     >
@@ -79,7 +111,7 @@
         onclick={() => (selectedSource = isSelected ? '' : s.source)}
         class={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
           isSelected
-            ? 'bg-indigo-600 text-white shadow-glow'
+            ? 'bg-nexify-teal text-[#091118] font-bold shadow-teal-glow'
             : 'bg-surface text-slate-400 border border-white/5 hover:text-white hover:bg-white/5'
         }`}
       >

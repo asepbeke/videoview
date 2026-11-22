@@ -17,6 +17,7 @@
   let search = $state('');
   let selectedSource = $state('');
   let sort = $state('newest');
+  let viewMode = $state<'portrait' | 'landscape'>('portrait');
   let sources: { source: string; count: number }[] = $state([]);
 
   let debounceTimer: any = null;
@@ -55,7 +56,7 @@
     try {
       const res = await api.getVideos({
         page: currentPage,
-        limit: 24,
+        limit: viewMode === 'portrait' ? 28 : 24,
         search: search.trim(),
         source: selectedSource,
         sort: sort
@@ -83,11 +84,11 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
     <div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
-        <Film class="w-6 h-6 text-indigo-500" />
+        <Film class="w-6 h-6 text-nexify-teal" />
         <span>Video Library</span>
       </h1>
       <p class="text-xs sm:text-sm text-slate-400 mt-1">
-        Browse 11,000+ indexed streaming titles with live filter and search.
+        Browse 11,000+ indexed streaming titles in portrait poster gallery mode.
       </p>
     </div>
   </div>
@@ -96,16 +97,20 @@
     bind:search
     bind:selectedSource
     bind:sort
+    bind:viewMode
     {sources}
     totalResults={totalVideos}
     onReset={handleReset}
   />
 
   {#if loading}
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-      {#each Array(24) as _}
-        <div class="flex flex-col bg-surface rounded-xl overflow-hidden border border-white/5 animate-pulse">
-          <div class="aspect-video bg-slate-800/60 w-full"></div>
+    <div class={viewMode === 'portrait'
+      ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4"
+      : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 gap-4"
+    }>
+      {#each Array(viewMode === 'portrait' ? 28 : 24) as _}
+        <div class="flex flex-col bg-[#111923] rounded-2xl overflow-hidden border border-white/5 animate-pulse">
+          <div class={`w-full bg-slate-800/60 ${viewMode === 'portrait' ? 'aspect-[2/3]' : 'aspect-video'}`}></div>
           <div class="p-3 space-y-2">
             <div class="h-3.5 bg-slate-800/80 rounded w-5/6"></div>
             <div class="h-3 bg-slate-800/40 rounded w-1/2"></div>
@@ -114,9 +119,12 @@
       {/each}
     </div>
   {:else if videos.length > 0}
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+    <div class={viewMode === 'portrait'
+      ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4"
+      : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-6 gap-4"
+    }>
       {#each videos as video (video.id)}
-        <VideoCard {video} />
+        <VideoCard {video} layout={viewMode} />
       {/each}
     </div>
 
@@ -137,7 +145,7 @@
       </p>
       <button
         onclick={handleReset}
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition-all shadow-glow"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexify-teal text-[#091118] text-sm font-bold hover:bg-nexify-hover transition-all shadow-teal-glow"
       >
         <RefreshCw class="w-4 h-4" />
         <span>Reset All Filters</span>
