@@ -15,7 +15,7 @@
   <!-- Header -->
   <div class="flex items-center justify-between mb-3 px-1">
     <h2 class="text-base font-bold text-white tracking-tight">Categories</h2>
-    <a href="/library" class="text-xs text-slate-400 hover:text-nexify-teal transition-colors">
+    <a href="/library" class="text-xs text-slate-400 hover:text-indigo-400 transition-colors">
       View all
     </a>
   </div>
@@ -25,7 +25,7 @@
     {#each categories as cat}
       <a
         href={`/library?search=${encodeURIComponent(cat.name)}`}
-        class="group relative rounded-xl overflow-hidden h-[74px] border border-white/5 bg-[#141d28] flex items-center justify-center cursor-pointer shadow-sm hover:border-nexify-teal/40 transition-all"
+        class="group relative rounded-xl overflow-hidden h-[74px] border border-white/[0.08] bg-[#141d28] flex items-center justify-center cursor-pointer shadow-sm hover:border-indigo-400/50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
       >
         <!-- Background Artwork -->
         <img

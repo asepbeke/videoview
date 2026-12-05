@@ -6,7 +6,7 @@ export const videoQuerySchema = z.object({
   search: z.string().optional().default(''),
   category: z.string().optional().default(''),
   source: z.string().optional().default(''),
-  sort: z.enum(['newest', 'oldest', 'title_asc', 'title_desc']).default('newest'),
+  sort: z.enum(['page_desc', 'page_asc', 'newest', 'oldest', 'title_asc', 'title_desc']).default('page_desc'),
   order: z.enum(['asc', 'desc']).optional()
 });
 

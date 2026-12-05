@@ -25,7 +25,7 @@ export async function GET(
       );
     }
 
-    const related = videoService.getRelatedVideos(parsedId.data, 8);
+    const related = videoService.getRelatedVideos(parsedId.data, 8, video);
 
     return NextResponse.json({
       success: true,

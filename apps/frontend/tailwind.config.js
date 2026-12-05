@@ -12,21 +12,22 @@ export default {
           DEFAULT: '#111923',
           card: '#141d28',
           elevated: '#182433',
-          border: 'rgba(255, 255, 255, 0.07)'
+          border: 'rgba(255, 255, 255, 0.08)'
         },
         nexify: {
-          teal: '#00e5b0',
-          cyan: '#00d2aa',
-          hover: '#05f5be',
-          dark: '#072421',
-          dim: 'rgba(0, 229, 176, 0.15)'
+          accent: '#6366f1',
+          bright: '#818cf8',
+          violet: '#8b5cf6',
+          hover: '#4f46e5',
+          dark: '#161b33',
+          dim: 'rgba(99, 102, 241, 0.16)'
         }
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
       },
       boxShadow: {
-        'teal-glow': '0 0 25px -4px rgba(0, 229, 176, 0.4)',
+        'accent-glow': '0 0 24px -4px rgba(99, 102, 241, 0.45)',
         'card-soft': '0 10px 30px -10px rgba(0, 0, 0, 0.5)'
       }
     }

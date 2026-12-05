@@ -2,3 +2,10 @@ node_modules
 .env
 .npm-cache
 dist
+*.playwright-mcp
+*.md
+.agent
+.github
+*.csv
+*.jsonl
+*.db

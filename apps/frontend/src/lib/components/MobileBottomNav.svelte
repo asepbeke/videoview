@@ -1,0 +1,49 @@
+<script lang="ts">
+  import { page } from '$app/stores';
+  import { Home, LayoutGrid, Heart, Search } from 'lucide-svelte';
+  import { favoritesStore } from '$lib/stores/storage';
+
+  let currentPath = $derived($page.url.pathname);
+  let hasSearchFocus = $derived($page.url.searchParams.get('focus') === 'search');
+
+  const tabs = [
+    { label: 'Home', href: '/', icon: Home, match: (p: string) => p === '/' },
+    { label: 'Gallery', href: '/library', icon: LayoutGrid, match: (p: string, s: boolean) => p.startsWith('/library') && !s },
+    { label: 'Favorites', href: '/favorites', icon: Heart, match: (p: string) => p.startsWith('/favorites') },
+    { label: 'Search', href: '/library?focus=search', icon: Search, match: (p: string, s: boolean) => p.startsWith('/library') && s }
+  ];
+</script>
+
+<nav
+  aria-label="Mobile Navigation"
+  class="md:hidden fixed bottom-0 inset-x-0 z-50 glass-nav pb-[env(safe-area-inset-bottom)]"
+>
+  <div class="grid grid-cols-4 h-16 max-w-lg mx-auto px-2">
+    {#each tabs as tab}
+      {@const Icon = tab.icon}
+      {@const isActive = tab.match(currentPath, hasSearchFocus)}
+      <a
+        href={tab.href}
+        aria-current={isActive ? 'page' : undefined}
+        class={`relative flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+          isActive
+            ? 'text-indigo-400 font-semibold'
+            : 'text-slate-400 hover:text-slate-200'
+        }`}
+      >
+        <div class="relative">
+          <Icon class={`w-5 h-5 ${isActive ? 'text-indigo-400' : ''}`} />
+          {#if tab.label === 'Favorites' && $favoritesStore.length > 0}
+            <span class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-indigo-500 text-white text-[9px] font-bold flex items-center justify-center">
+              {$favoritesStore.length > 99 ? '99+' : $favoritesStore.length}
+            </span>
+          {/if}
+        </div>
+        <span>{tab.label}</span>
+        {#if isActive}
+          <span class="absolute top-0 w-8 h-0.5 rounded-full bg-indigo-400"></span>
+        {/if}
+      </a>
+    {/each}
+  </div>
+</nav>

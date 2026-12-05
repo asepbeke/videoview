@@ -4,7 +4,7 @@
   import { Play, Bookmark, Sparkles, User, Calendar, ChevronLeft, ChevronRight } from 'lucide-svelte';
   import { favoritesStore } from '$lib/stores/storage';
 
-  let { featured = [] } = $props<{ featured: VideoRecord[] }>();
+  let { featured = [] }: { featured?: VideoRecord[] } = $props();
 
   let currentIndex = $state(0);
   let intervalId: any = null;

@@ -1,0 +1,45 @@
+exports.id=669,exports.ids=[669],exports.modules={408:()=>{},7032:()=>{},8375:(a,b,c)=>{"use strict";c.d(b,{T:()=>t});var d=c(9021),e=c.n(d),f=c(3873),g=c.n(f);let{DatabaseSync:h}=c(9868),i=globalThis;function j(){return i.__cinelibSqliteState||(i.__cinelibSqliteState=function(){let a=function(){let a=[process.env.DATABASE_PATH||function(){for(let a of[g().resolve(process.cwd(),".env"),g().resolve(process.cwd(),"..","..",".env")])if(e().existsSync(a)){let b=e().readFileSync(a,"utf-8").match(/^DATABASE_PATH=(.+)$/m);if(b&&b[1])return b[1].trim().replace(/^["']|["']$/g,"")}}(),"C:\\Users\\ASUS\\Documents\\agent\\scrap\\videos.db",g().resolve(process.cwd(),"data","videos.db"),g().resolve(process.cwd(),"..","..","data","videos.db")].filter(Boolean),b=a.find(a=>e().existsSync(a));if(!b)throw Error(`[DATABASE FATAL] No SQLite database found in candidate paths: ${a.join(", ")}`);return b}();console.log(`[Next.js SQLite] Initializing read-only singleton connection to: ${a}`);let b=new h(a,{readOnly:!0});for(let a of["PRAGMA mmap_size = 67108864","PRAGMA temp_store = MEMORY","PRAGMA cache_size = -16384","PRAGMA busy_timeout = 5000"])try{b.exec(a)}catch(b){console.warn(`[Next.js SQLite] Could not apply '${a}':`,b?.message||b)}let c=function(a){let b="unknown";try{let c=a.prepare("PRAGMA journal_mode").get();c&&"string"==typeof c.journal_mode&&(b=c.journal_mode)}catch{}"wal"!==b.toLowerCase()&&console.warn(`[Next.js SQLite] Warning: journal_mode is '${b}' (expected 'wal' for optimal concurrent reads).`);let c=!1;try{c=a.prepare("PRAGMA table_info(videos)").all().some(a=>"page_num"===a.name)}catch{c=!1}let d=!1;try{a.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='videos_fts'").get()&&(a.prepare("SELECT 1 FROM videos_fts LIMIT 1").get(),d=!0)}catch{d=!1}return{hasPageNumColumn:c,hasFts5Table:d,journalMode:b}}(b),d=1;try{let a=b.prepare("PRAGMA data_version").get();a&&"number"==typeof a.data_version&&(d=a.data_version)}catch{d=1}return console.log(`[Next.js SQLite] Ready (journal=${c.journalMode}, page_num=${c.hasPageNumColumn}, fts5=${c.hasFts5Table})`),{db:b,dbPath:a,stmtCache:new Map,capabilities:c,lastVersionCheckAt:Date.now(),cachedDataVersion:d}}()),i.__cinelibSqliteState}function k(a){let b=j(),c=b.stmtCache.get(a);return c||(c=b.db.prepare(a),b.stmtCache.set(a,c)),c}function l(){return j().capabilities}function m(){let a=j(),b=Date.now();if(b-a.lastVersionCheckAt<2e3)return a.cachedDataVersion;a.lastVersionCheckAt=b;try{let b=k("PRAGMA data_version").get();b&&"number"==typeof b.data_version&&(a.cachedDataVersion=b.data_version)}catch{}return a.cachedDataVersion}class n{constructor(a=500){this.store=new Map,this.maxEntries=a}get(a,b){let c=this.store.get(a);if(c)return Date.now()>c.expiresAt||c.dataVersion!==b?void this.store.delete(a):c.value}set(a,b,c,d){if(this.store.size>=this.maxEntries&&!this.store.has(a)){let a=this.store.keys().next().value;void 0!==a&&this.store.delete(a)}this.store.set(a,{value:b,expiresAt:Date.now()+c,dataVersion:d})}clear(){this.store.clear()}}let o=globalThis;function p(){return o.__cinelibTtlCache||(o.__cinelibTtlCache=new n(500)),o.__cinelibTtlCache}function q(a){if(!a)return null;let b=(a.post_title||"").trim();b&&"null"!==b.toLowerCase()||(b=(a.link_name||"").trim()),b&&"null"!==b.toLowerCase()||(b=`Video #${a.id}`);let c=function(a,b){let c=(a||"").trim(),d=c.toLowerCase(),e=(b||"").toLowerCase();return d.endsWith(".mp4")||d.includes(".mp4?")?{type:"direct",streamUrl:c,originalUrl:c,provider:b,isEmbeddable:!0,requiresExternalOpen:!1,notes:"Direct MP4 stream playable in native video player"}:d.endsWith(".m3u8")||d.includes(".m3u8?")?{type:"hls",streamUrl:c,originalUrl:c,provider:b,isEmbeddable:!0,requiresExternalOpen:!1,notes:"HTTP Live Streaming (HLS) protocol"}:e.includes("vidara.to")||e.includes("vidara.so")||e.includes("vidaraa.cc")?{type:"embed",streamUrl:c.replace("/v/","/e/"),originalUrl:c,provider:b,isEmbeddable:!0,requiresExternalOpen:!1,notes:"Vidara player responsive iframe"}:e.includes("playmogo.com")?{type:"embed",streamUrl:c,originalUrl:c,provider:b,isEmbeddable:!0,requiresExternalOpen:!1,notes:"Playmogo/DoodStream iframe player"}:c.startsWith("http")?{type:"external",streamUrl:c,originalUrl:c,provider:b,isEmbeddable:!1,requiresExternalOpen:!0,notes:"Web page format; open directly on host provider"}:{type:"unsupported",streamUrl:c,originalUrl:c,provider:b,isEmbeddable:!1,requiresExternalOpen:!0,notes:"Unrecognized URL scheme"}}(a.video_url||"",a.provider||"");return{id:a.id,postId:a.post_id||"",title:b,rawTitle:a.post_title,thumbnailUrl:a.image_url||"",videoUrl:a.video_url||"",provider:a.provider||"unknown",linkName:a.link_name,username:a.username||"Anonymous",sourcePage:a.source_page,pageNumber:"number"==typeof a.page_num?a.page_num:function(a){if(!a)return 0;let b=a.match(/\/page-(\d+)/i);return b?parseInt(b[1],10):0}(a.source_page),createdAt:a.created_at||"",playback:c}}function r(a){let{hasPageNumColumn:b}=l();return b?a?"v.page_num":"page_num":a?"CASE WHEN instr(v.source_page, '/page-') > 0 THEN CAST(substr(v.source_page, instr(v.source_page, '/page-') + 6) AS INTEGER) ELSE 0 END":"CASE WHEN instr(source_page, '/page-') > 0 THEN CAST(substr(source_page, instr(source_page, '/page-') + 6) AS INTEGER) ELSE 0 END"}function s(a,b){let c=b?"v.":"",d=r(b);if("page_asc"===a)return`ORDER BY ${d} ASC, ${c}id DESC`;if("newest"===a)return`ORDER BY ${c}id DESC`;if("oldest"===a)return`ORDER BY ${c}id ASC`;if("title_asc"===a)return`ORDER BY ${c}post_title ASC`;if("title_desc"===a)return`ORDER BY ${c}post_title DESC`;return`ORDER BY ${d} DESC, ${c}id DESC`}let t={getHealth(){let a=k("SELECT count(*) as count FROM videos").get(),b=l();return{status:"healthy",database:"connected",totalRecords:a.count,engine:"SQLite 3 (node:sqlite native)",journalMode:b.journalMode,fts5Enabled:b.hasFts5Table,pageNumIndexed:b.hasPageNumColumn,timestamp:new Date().toISOString(),version:"2.0.0"}},getVideos({page:a=1,limit:b=24,search:c="",source:d="",sort:e="page_desc"}){let f=(a-1)*b,g=(c||"").trim(),h=(d||"").trim(),{hasFts5Table:i}=l();if(i&&g.length>=3)try{let c=`"${g.replace(/"/g,'""')}"`,d=["videos_fts MATCH ?"],i=[c];""!==h&&(d.push("v.provider = ?"),i.push(h));let j=`WHERE ${d.join(" AND ")}`,l=s(e,!0),m=k(`
+          SELECT count(*) as count
+          FROM videos v
+          JOIN videos_fts f ON f.rowid = v.id
+          ${j}
+        `).get(...i).count;return{data:k(`
+          SELECT v.*
+          FROM videos v
+          JOIN videos_fts f ON f.rowid = v.id
+          ${j}
+          ${l}
+          LIMIT ? OFFSET ?
+        `).all(...i,b,f).map(q),pagination:{page:a,limit:b,total:m,totalPages:Math.ceil(m/b)}}}catch(a){console.warn("[Search] FTS5 query failed, falling back to LIKE:",a)}return function({page:a,limit:b,offset:c,trimmedSearch:d,trimmedSource:e,sort:f}){let g=[],h=[];if(""!==d){let a=`%${d}%`;g.push("(post_title LIKE ? OR username LIKE ? OR link_name LIKE ?)"),h.push(a,a,a)}""!==e&&(g.push("provider = ?"),h.push(e));let i=g.length>0?`WHERE ${g.join(" AND ")}`:"",j=s(f,!1),l=k(`SELECT count(*) as count FROM videos ${i}`).get(...h).count;return{data:k(`
+    SELECT * FROM videos
+    ${i}
+    ${j}
+    LIMIT ? OFFSET ?
+  `).all(...h,b,c).map(q),pagination:{page:a,limit:b,total:l,totalPages:Math.ceil(l/b)}}}({page:a,limit:b,offset:f,trimmedSearch:g,trimmedSource:h,sort:e})},getVideoById(a){let b=p(),c=m(),d=`video:${a}`,e=b.get(d,c);if(void 0!==e)return e;let f=k("SELECT * FROM videos WHERE id = ?").get(a),g=f?q(f):null;return b.set(d,g,3e4,c),g},getRelatedVideos(a,b=8,c){let d=void 0!==c?c:this.getVideoById(a);if(!d)return[];let e=p(),f=m(),g=`related:${a}:${b}`,h=e.get(g,f);if(void 0!==h)return h;let i=k(`
+      SELECT * FROM videos
+      WHERE id != ? AND (username = ? OR provider = ?)
+      ORDER BY id DESC
+      LIMIT ?
+    `).all(a,d.username,d.provider,b).map(q);return e.set(g,i,3e4,f),i},getFeatured(a=6){let b=p(),c=m(),d=`featured:${a}`,e=b.get(d,c);if(void 0!==e)return e;let f=r(!1),g=k(`
+      SELECT * FROM videos
+      WHERE image_url IS NOT NULL AND post_title IS NOT NULL AND length(post_title) > 6
+      ORDER BY ${f} DESC, id DESC
+      LIMIT ?
+    `).all(a).map(q);return b.set(d,g,6e4,c),g},getRecent(a=12){let b=p(),c=m(),d=`recent:${a}`,e=b.get(d,c);if(void 0!==e)return e;let f=r(!1),g=k(`
+      SELECT * FROM videos
+      ORDER BY ${f} DESC, id DESC
+      LIMIT ?
+    `).all(a).map(q);return b.set(d,g,6e4,c),g},getSources(){let a=p(),b=m(),c="sources",d=a.get(c,b);if(void 0!==d)return d;let e=k(`
+      SELECT provider as source, count(*) as count
+      FROM videos
+      WHERE provider IS NOT NULL AND provider != ''
+      GROUP BY provider
+      ORDER BY count DESC
+    `).all();return a.set(c,e,6e4,b),e},getCategories(){let a=p(),b=m(),c="categories",d=a.get(c,b);if(void 0!==d)return d;let e=k(`
+      SELECT username as name, count(*) as videoCount
+      FROM videos
+      WHERE username IS NOT NULL AND username != ''
+      GROUP BY username
+      ORDER BY videoCount DESC
+      LIMIT 20
+    `).all();return a.set(c,e,6e4,b),e}}}};

@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
       search: searchParams.get('search') || '',
       category: searchParams.get('category') || '',
       source: searchParams.get('source') || '',
-      sort: searchParams.get('sort') || 'newest',
+      sort: searchParams.get('sort') || 'page_desc',
       order: searchParams.get('order') || undefined
     };
 

@@ -21,6 +21,7 @@ export interface VideoRecord {
   linkName?: string;
   username: string;
   sourcePage?: string;
+  pageNumber?: number;
   createdAt: string;
   playback?: PlaybackInfo;
 }

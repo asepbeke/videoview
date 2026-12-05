@@ -1,59 +1,88 @@
 {
   "pages": {
-    "/api/videos/featured/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/videos/featured/route.js"
-    ],
-    "/api/videos/recent/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/videos/recent/route.js"
-    ],
-    "/api/videos/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/videos/route.js"
-    ],
-    "/api/sources/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/sources/route.js"
-    ],
-    "/api/videos/[id]/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/videos/[id]/route.js"
+    "/api/favorites/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/favorites/route-603ec9df5dc801e6.js"
     ],
     "/api/health/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/health/route.js"
-    ],
-    "/api/videos/[id]/playback/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/videos/[id]/playback/route.js"
-    ],
-    "/api/search/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/search/route.js"
-    ],
-    "/api/categories/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/categories/route.js"
-    ],
-    "/api/favorites/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/favorites/route.js"
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/health/route-603ec9df5dc801e6.js"
     ],
     "/api/history/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/history/route.js"
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/history/route-603ec9df5dc801e6.js"
+    ],
+    "/api/search/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/search/route-603ec9df5dc801e6.js"
+    ],
+    "/api/sources/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/sources/route-603ec9df5dc801e6.js"
+    ],
+    "/api/videos/[id]/playback/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/videos/[id]/playback/route-603ec9df5dc801e6.js"
+    ],
+    "/api/videos/[id]/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/videos/[id]/route-603ec9df5dc801e6.js"
+    ],
+    "/api/videos/featured/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/videos/featured/route-603ec9df5dc801e6.js"
+    ],
+    "/api/videos/recent/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/videos/recent/route-603ec9df5dc801e6.js"
+    ],
+    "/api/videos/related/[id]/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/videos/related/[id]/route-603ec9df5dc801e6.js"
+    ],
+    "/api/videos/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/videos/route-603ec9df5dc801e6.js"
+    ],
+    "/api/categories/route": [
+      "static/chunks/webpack-9c88e85437468750.js",
+      "static/chunks/87c73c54-24122e7b92478d00.js",
+      "static/chunks/956-d7fffbd518d18fc8.js",
+      "static/chunks/main-app-1f3cedfd5edae56f.js",
+      "static/chunks/app/api/categories/route-603ec9df5dc801e6.js"
     ]
   }
 }
