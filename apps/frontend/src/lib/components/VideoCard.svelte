@@ -2,15 +2,18 @@
   import type { VideoRecord } from '@cinelib/shared';
   import { Play, Heart, ExternalLink } from 'lucide-svelte';
   import { favoritesStore } from '$lib/stores/storage';
+  import { openInPlayerTab } from '$lib/stores/playbackTabs';
 
   let {
     video,
     compact = false,
-    layout = 'portrait'
+    layout = 'portrait',
+    openInNewTab = true
   }: {
     video: VideoRecord;
     compact?: boolean;
     layout?: 'portrait' | 'landscape';
+    openInNewTab?: boolean;
   } = $props();
 
   const FALLBACK_THUMB =
@@ -29,6 +32,13 @@
   <div class={`relative w-full overflow-hidden bg-[#0d141f] ${layout === 'portrait' ? 'aspect-[2/3]' : 'aspect-video'}`}>
     <a
       href={`/watch/${video.id}`}
+      target={openInNewTab ? 'nexify_player' : undefined}
+      onclick={(e) => {
+        if (openInNewTab) {
+          e.preventDefault();
+          openInPlayerTab(video);
+        }
+      }}
       aria-label={`Watch ${video.title}`}
       class="block w-full h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400"
     >
@@ -85,6 +95,13 @@
   <div class={`flex flex-col p-3 flex-1 justify-between ${compact ? 'gap-1.5' : 'gap-2'}`}>
     <a
       href={`/watch/${video.id}`}
+      target={openInNewTab ? 'nexify_player' : undefined}
+      onclick={(e) => {
+        if (openInNewTab) {
+          e.preventDefault();
+          openInPlayerTab(video);
+        }
+      }}
       class="text-xs sm:text-sm font-semibold text-slate-100 line-clamp-2 leading-snug hover:text-indigo-300 transition-colors focus-visible:outline-none focus-visible:underline"
       title={video.title}
     >

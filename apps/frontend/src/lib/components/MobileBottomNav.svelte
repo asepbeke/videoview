@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { Home, LayoutGrid, Heart, Search } from 'lucide-svelte';
-  import { favoritesStore } from '$lib/stores/storage';
+  import { Home, LayoutGrid, Heart, Search, PlayCircle } from 'lucide-svelte';
+  import { favoritesStore, watchHistoryStore } from '$lib/stores/storage';
 
   let currentPath = $derived($page.url.pathname);
   let hasSearchFocus = $derived($page.url.searchParams.get('focus') === 'search');
@@ -9,6 +9,7 @@
   const tabs = [
     { label: 'Home', href: '/', icon: Home, match: (p: string) => p === '/' },
     { label: 'Gallery', href: '/library', icon: LayoutGrid, match: (p: string, s: boolean) => p.startsWith('/library') && !s },
+    { label: 'Continue', href: '/continue-watching', icon: PlayCircle, match: (p: string) => p.startsWith('/continue-watching') },
     { label: 'Favorites', href: '/favorites', icon: Heart, match: (p: string) => p.startsWith('/favorites') },
     { label: 'Search', href: '/library?focus=search', icon: Search, match: (p: string, s: boolean) => p.startsWith('/library') && s }
   ];
@@ -18,7 +19,7 @@
   aria-label="Mobile Navigation"
   class="md:hidden fixed bottom-0 inset-x-0 z-50 glass-nav pb-[env(safe-area-inset-bottom)]"
 >
-  <div class="grid grid-cols-4 h-16 max-w-lg mx-auto px-2">
+  <div class="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
     {#each tabs as tab}
       {@const Icon = tab.icon}
       {@const isActive = tab.match(currentPath, hasSearchFocus)}
@@ -36,6 +37,10 @@
           {#if tab.label === 'Favorites' && $favoritesStore.length > 0}
             <span class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-indigo-500 text-white text-[9px] font-bold flex items-center justify-center">
               {$favoritesStore.length > 99 ? '99+' : $favoritesStore.length}
+            </span>
+          {:else if tab.label === 'Continue' && $watchHistoryStore.length > 0}
+            <span class="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center">
+              {$watchHistoryStore.length > 99 ? '99+' : $watchHistoryStore.length}
             </span>
           {/if}
         </div>

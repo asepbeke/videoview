@@ -194,3 +194,116 @@ pub struct FavoriteStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at: Option<String>,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WatchStatus {
+    Playing,
+    Paused,
+    Completed,
+}
+
+impl WatchStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Playing => "playing",
+            Self::Paused => "paused",
+            Self::Completed => "completed",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpsertWatchHistoryBody {
+    pub video_id: i64,
+    #[serde(default)]
+    pub current_time: f64,
+    #[serde(default)]
+    pub duration: f64,
+    pub progress: Option<f64>,
+    pub status: Option<WatchStatus>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WatchHistoryQueryParams {
+    pub page: Option<String>,
+    pub limit: Option<String>,
+    pub include_completed: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WatchHistoryEntry {
+    pub id: i64,
+    pub video_id: i64,
+    pub current_time: f64,
+    pub duration: f64,
+    pub progress: f64,
+    pub status: String,
+    pub last_watched_at: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ContinueWatchingItem {
+    pub id: i64,
+    pub video_id: i64,
+    pub current_time: f64,
+    pub duration: f64,
+    pub progress: f64,
+    pub status: String,
+    pub last_watched_at: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub video: VideoRecord,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PaginatedWatchHistory {
+    pub data: Vec<ContinueWatchingItem>,
+    pub pagination: PaginationMeta,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreatePlaybackSessionBody {
+    pub session_id: String,
+    pub video_id: i64,
+    #[serde(default)]
+    pub current_time: f64,
+    #[serde(default)]
+    pub duration: f64,
+    pub status: Option<WatchStatus>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdatePlaybackSessionBody {
+    pub current_time: Option<f64>,
+    pub duration: Option<f64>,
+    pub status: Option<WatchStatus>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaybackSessionItem {
+    pub id: i64,
+    pub session_id: String,
+    pub video_id: i64,
+    pub current_time: f64,
+    pub duration: f64,
+    pub status: String,
+    pub is_active: bool,
+    pub is_closed: bool,
+    pub last_watched_at: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub video: VideoRecord,
+}

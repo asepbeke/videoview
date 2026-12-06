@@ -1,3 +1,4 @@
+use axum::body::Bytes;
 use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue};
 use axum::response::IntoResponse;
@@ -7,7 +8,9 @@ use serde_json::{json, Value};
 
 use crate::errors::AppError;
 use crate::models::{
-    FavoriteBody, FavoriteQueryParams, HistoryBody, SortOrder, ValidatedVideoQuery, VideoQueryParams,
+    CreatePlaybackSessionBody, FavoriteBody, FavoriteQueryParams, HistoryBody, SortOrder,
+    UpdatePlaybackSessionBody, UpsertWatchHistoryBody, ValidatedVideoQuery, VideoQueryParams,
+    WatchHistoryQueryParams,
 };
 use crate::services::VideoService;
 
@@ -317,5 +320,192 @@ pub async fn post_history(
     Ok(Json(json!({
         "success": true,
         "data": data_val
+    })))
+}
+
+pub async fn get_adblock_rules() -> Json<Value> {
+    let rules = crate::utils::get_adblock_rules();
+    Json(json!({
+        "success": true,
+        "data": rules
+    }))
+}
+
+pub async fn refresh_adblock_rules() -> Json<Value> {
+    let rules = crate::utils::refresh_adblock_rules();
+    Json(json!({
+        "success": true,
+        "data": rules,
+        "message": "Adblock rules refreshed"
+    }))
+}
+
+pub async fn get_adblock_hosts() -> impl IntoResponse {
+    let rules = crate::utils::get_adblock_rules();
+    let body = crate::utils::generate_hosts_block(&rules);
+    let mut headers = HeaderMap::new();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/plain; charset=utf-8"),
+    );
+    headers.insert(
+        header::CONTENT_DISPOSITION,
+        HeaderValue::from_static("attachment; filename=\"nexify-adblock-hosts.txt\""),
+    );
+    (headers, body)
+}
+
+pub async fn get_adblock_ublock() -> impl IntoResponse {
+    let rules = crate::utils::get_adblock_rules();
+    let body = crate::utils::generate_ublock_filters(&rules);
+    let mut headers = HeaderMap::new();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/plain; charset=utf-8"),
+    );
+    (headers, body)
+}
+
+pub async fn get_watch_history(
+    State(svc): State<VideoService>,
+    Query(params): Query<WatchHistoryQueryParams>,
+) -> Result<Json<Value>, AppError> {
+    let page = params
+        .page
+        .as_deref()
+        .and_then(|v| v.parse::<i64>().ok())
+        .filter(|&n| n >= 1)
+        .unwrap_or(1);
+    let limit = params
+        .limit
+        .as_deref()
+        .and_then(|v| v.parse::<i64>().ok())
+        .filter(|&n| (1..=100).contains(&n))
+        .unwrap_or(24);
+    let include_completed = params
+        .include_completed
+        .as_deref()
+        .map(|v| v.eq_ignore_ascii_case("true") || v == "1")
+        .unwrap_or(false);
+
+    let result = svc
+        .get_watch_history_list(page, limit, include_completed)
+        .await?;
+
+    Ok(Json(json!({
+        "success": true,
+        "data": result.data,
+        "pagination": result.pagination
+    })))
+}
+
+pub async fn get_watch_history_by_video(
+    State(svc): State<VideoService>,
+    Path(raw_id): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    let id = parse_positive_id(&raw_id, "Invalid video ID parameter")?;
+    let entry = svc.get_watch_history_by_video(id).await?;
+    Ok(Json(json!({
+        "success": true,
+        "data": entry
+    })))
+}
+
+pub async fn upsert_watch_history(
+    State(svc): State<VideoService>,
+    body_bytes: Bytes,
+) -> Result<Json<Value>, AppError> {
+    let body: UpsertWatchHistoryBody = serde_json::from_slice(&body_bytes).map_err(|_| {
+        AppError::BadRequest("Invalid watch history JSON payload".to_string())
+    })?;
+
+    if body.video_id <= 0 {
+        return Err(AppError::ValidationError {
+            message: "Invalid videoId".to_string(),
+            details: Some(json!({ "videoId": ["Must be a positive integer"] })),
+        });
+    }
+
+    let entry = svc.upsert_watch_history(&body).await?;
+    Ok(Json(json!({
+        "success": true,
+        "data": entry
+    })))
+}
+
+pub async fn delete_watch_history(
+    State(svc): State<VideoService>,
+    Path(raw_id): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    let id = parse_positive_id(&raw_id, "Invalid video ID parameter")?;
+    svc.delete_watch_history(id).await?;
+    Ok(Json(json!({
+        "success": true,
+        "data": { "videoId": id },
+        "message": "Watch history removed"
+    })))
+}
+
+pub async fn get_playback_sessions(
+    State(svc): State<VideoService>,
+) -> Result<Json<Value>, AppError> {
+    let sessions = svc.get_playback_sessions().await?;
+    Ok(Json(json!({
+        "success": true,
+        "data": sessions
+    })))
+}
+
+pub async fn create_playback_session(
+    State(svc): State<VideoService>,
+    Json(body): Json<CreatePlaybackSessionBody>,
+) -> Result<Json<Value>, AppError> {
+    if body.session_id.trim().is_empty() || body.video_id <= 0 {
+        return Err(AppError::BadRequest(
+            "Valid sessionId and positive videoId are required".to_string(),
+        ));
+    }
+    let sessions = svc.create_playback_session(&body).await?;
+    Ok(Json(json!({
+        "success": true,
+        "data": sessions
+    })))
+}
+
+pub async fn update_playback_session(
+    State(svc): State<VideoService>,
+    Path(session_id): Path<String>,
+    body_bytes: Bytes,
+) -> Result<Json<Value>, AppError> {
+    let body: UpdatePlaybackSessionBody = serde_json::from_slice(&body_bytes)
+        .map_err(|_| AppError::BadRequest("Invalid playback session payload".to_string()))?;
+    let updated = svc.update_playback_session(&session_id, &body).await?;
+    if !updated {
+        return Err(AppError::NotFound("Playback session not found".to_string()));
+    }
+    Ok(Json(json!({
+        "success": true,
+        "data": { "sessionId": session_id }
+    })))
+}
+
+pub async fn close_playback_session(
+    State(svc): State<VideoService>,
+    Path(session_id): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    svc.close_playback_session(&session_id).await?;
+    Ok(Json(json!({
+        "success": true,
+        "data": { "sessionId": session_id, "isClosed": true }
+    })))
+}
+
+pub async fn restore_playback_sessions(
+    State(svc): State<VideoService>,
+) -> Result<Json<Value>, AppError> {
+    let sessions = svc.restore_playback_sessions().await?;
+    Ok(Json(json!({
+        "success": true,
+        "data": sessions
     })))
 }

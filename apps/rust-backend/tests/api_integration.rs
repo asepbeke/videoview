@@ -72,6 +72,37 @@ fn unit_classify_playback_url() {
     assert!(vidara.is_embeddable);
 }
 
+#[test]
+fn unit_adblock_never_blocks_video_cdns() {
+    use cinelib_rust_backend::utils::{
+        generate_hosts_block, get_adblock_rules, is_confirmed_ad_url,
+        normalize_and_validate_hostname,
+    };
+
+    assert_eq!(
+        normalize_and_validate_hostname("https://*.AcsCdn.com:8443/script/aclib.js?x=1"),
+        Some("acscdn.com".to_string())
+    );
+    assert_eq!(normalize_and_validate_hostname("localhost"), None);
+    assert_eq!(normalize_and_validate_hostname("bad host!"), None);
+
+    assert!(is_confirmed_ad_url("https://acscdn.com/script/aclib.js"));
+    assert!(is_confirmed_ad_url("https://qje11lmxzux0.l4.adsco.re/"));
+    assert!(is_confirmed_ad_url("https://inkvm.com/afu.php?zoneid=1"));
+
+    assert!(!is_confirmed_ad_url("https://vidara.to/e/iEXrjJFPbIWwJ"));
+    assert!(!is_confirmed_ad_url("https://playmogo.com/e/abc123"));
+    assert!(!is_confirmed_ad_url("https://s14sg150.u9gbsaiobg.com/hls/master.m3u8"));
+    assert!(!is_confirmed_ad_url("https://ssl.p.jwpcdn.com/player/v/8.36.2/jwplayer.js"));
+
+    let rules = get_adblock_rules();
+    let hosts = generate_hosts_block(&rules);
+    assert!(hosts.contains("# BEGIN NEXIFY ADBLOCK"));
+    assert!(hosts.contains("0.0.0.0 acscdn.com"));
+    assert!(!hosts.contains("0.0.0.0 vidara.to"));
+    assert!(hosts.contains("# END NEXIFY ADBLOCK"));
+}
+
 #[tokio::test]
 async fn integration_all_endpoints_and_contracts() {
     let app = setup_test_app().await;
@@ -381,6 +412,255 @@ async fn integration_favorites_crud_idempotency_and_cascade() {
         .unwrap()
         .get::<i64, _>("c");
     assert_eq!(orphan_count, 0);
+
+    pool.close().await;
+    let _ = std::fs::remove_file(&tmp_db);
+}
+
+#[tokio::test]
+async fn integration_watch_history_upsert_resume_and_multiple_videos() {
+    use cinelib_rust_backend::database::apply_safe_migrations;
+
+    let src_db = PathBuf::from("../../data/videos.db");
+    let tmp_db = std::env::temp_dir().join(format!("cinelib_wh_test_{}.db", std::process::id()));
+    std::fs::copy(&src_db, &tmp_db).expect("Copy test DB");
+
+    let cfg = AppConfig {
+        host: "127.0.0.1".to_string(),
+        port: 3094,
+        request_timeout_secs: 15,
+        database_path: tmp_db.clone(),
+        sqlite_max_connections: 4,
+        sqlite_busy_timeout_ms: 5000,
+        sqlite_read_only: false,
+        log_format: "pretty".to_string(),
+    };
+
+    let pool = create_pool(&cfg).await.expect("Pool failed");
+    apply_safe_migrations(&pool).await.expect("Migrations failed");
+    let caps = detect_capabilities(&pool).await;
+    let repo = VideoRepository::new(pool.clone(), caps);
+    let svc = VideoService::new(repo);
+    let app = build_app(svc, cfg.request_timeout_secs);
+
+    let (_, list_json) = send_json(
+        &app,
+        Request::builder()
+            .uri("/api/videos?page=1&limit=2")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    let vid1 = list_json["data"][0]["id"].as_i64().unwrap();
+    let vid2 = list_json["data"][1]["id"].as_i64().unwrap();
+
+    // 1. Upsert playback for vid1 (paused at 1115s / 2400s)
+    let (status, up1) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/watch-history")
+            .header("content-type", "application/json")
+            .body(Body::from(format!(
+                r#"{{"videoId":{vid1},"currentTime":1115.0,"duration":2400.0,"status":"paused"}}"#
+            )))
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(up1["data"]["currentTime"], 1115.0);
+    assert_eq!(up1["data"]["status"], "paused");
+
+    // 2. Upsert playback for vid2 (playing at 300s / 1200s)
+    let (status, _) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/watch-history")
+            .header("content-type", "application/json")
+            .body(Body::from(format!(
+                r#"{{"videoId":{vid2},"currentTime":300.0,"duration":1200.0,"status":"playing"}}"#
+            )))
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    // 3. Verify separate positions per video
+    let (status, g1) = send_json(
+        &app,
+        Request::builder()
+            .uri(format!("/api/watch-history/{vid1}"))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(g1["data"]["currentTime"], 1115.0);
+
+    let (status, g2) = send_json(
+        &app,
+        Request::builder()
+            .uri(format!("/api/watch-history/{vid2}"))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(g2["data"]["currentTime"], 300.0);
+
+    // 4. Mark vid2 completed -> excluded from Continue Watching default list
+    let _ = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/watch-history")
+            .header("content-type", "application/json")
+            .body(Body::from(format!(
+                r#"{{"videoId":{vid2},"currentTime":1200.0,"duration":1200.0,"status":"completed"}}"#
+            )))
+            .unwrap(),
+    )
+    .await;
+
+    let (status, cw) = send_json(
+        &app,
+        Request::builder()
+            .uri("/api/watch-history")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(cw["pagination"]["total"], 1);
+    assert_eq!(cw["data"][0]["videoId"], vid1);
+
+    // 5. Delete vid1 from watch history
+    let (status, _) = send_json(
+        &app,
+        Request::builder()
+            .method("DELETE")
+            .uri(format!("/api/watch-history/{vid1}"))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    pool.close().await;
+    let _ = std::fs::remove_file(&tmp_db);
+}
+
+#[tokio::test]
+async fn integration_playback_sessions_multi_tab_and_restore() {
+    use cinelib_rust_backend::database::apply_safe_migrations;
+
+    let src_db = PathBuf::from("../../data/videos.db");
+    let tmp_db = std::env::temp_dir().join(format!("cinelib_ps_test_{}.db", std::process::id()));
+    std::fs::copy(&src_db, &tmp_db).expect("Copy test DB");
+
+    let cfg = AppConfig {
+        host: "127.0.0.1".to_string(),
+        port: 3093,
+        request_timeout_secs: 15,
+        database_path: tmp_db.clone(),
+        sqlite_max_connections: 4,
+        sqlite_busy_timeout_ms: 5000,
+        sqlite_read_only: false,
+        log_format: "pretty".to_string(),
+    };
+
+    let pool = create_pool(&cfg).await.expect("Pool failed");
+    apply_safe_migrations(&pool).await.expect("Migrations failed");
+    let caps = detect_capabilities(&pool).await;
+    let repo = VideoRepository::new(pool.clone(), caps);
+    let svc = VideoService::new(repo);
+    let app = build_app(svc, cfg.request_timeout_secs);
+
+    let (_, list_json) = send_json(
+        &app,
+        Request::builder()
+            .uri("/api/videos?page=1&limit=2")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    let vid_a = list_json["data"][0]["id"].as_i64().unwrap();
+    let vid_b = list_json["data"][1]["id"].as_i64().unwrap();
+
+    // 1. Open Tab 1 (Video A) and Tab 2 (Video B)
+    let (s1, _) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/playback/sessions")
+            .header("content-type", "application/json")
+            .body(Body::from(format!(
+                r#"{{"sessionId":"tab-a","videoId":{vid_a},"currentTime":755.0,"duration":1800.0,"status":"playing","isActive":true}}"#
+            )))
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(s1, StatusCode::OK);
+
+    let (s2, _) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/playback/sessions")
+            .header("content-type", "application/json")
+            .body(Body::from(format!(
+                r#"{{"sessionId":"tab-b","videoId":{vid_b},"currentTime":320.0,"duration":900.0,"status":"playing","isActive":true}}"#
+            )))
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(s2, StatusCode::OK);
+
+    // 2. Restore sessions -> all playing sessions become paused, positions preserved
+    let (sr, res_restore) = send_json(
+        &app,
+        Request::builder()
+            .method("POST")
+            .uri("/api/playback/sessions/restore")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(sr, StatusCode::OK);
+    let arr = res_restore["data"].as_array().unwrap();
+    assert_eq!(arr.len(), 2);
+    assert_eq!(arr[0]["sessionId"], "tab-a");
+    assert_eq!(arr[0]["currentTime"], 755.0);
+    assert_eq!(arr[0]["status"], "paused");
+    assert_eq!(arr[1]["sessionId"], "tab-b");
+    assert_eq!(arr[1]["currentTime"], 320.0);
+    assert_eq!(arr[1]["status"], "paused");
+
+    // 3. Close Tab 1 -> Tab 2 remains open
+    let (sc, _) = send_json(
+        &app,
+        Request::builder()
+            .method("DELETE")
+            .uri("/api/playback/sessions/tab-a")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(sc, StatusCode::OK);
+
+    let (sg, res_get) = send_json(
+        &app,
+        Request::builder()
+            .uri("/api/playback/sessions")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(sg, StatusCode::OK);
+    let remaining = res_get["data"].as_array().unwrap();
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0]["sessionId"], "tab-b");
 
     pool.close().await;
     let _ = std::fs::remove_file(&tmp_db);

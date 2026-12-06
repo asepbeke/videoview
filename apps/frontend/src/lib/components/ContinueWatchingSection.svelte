@@ -1,12 +1,20 @@
 <script lang="ts">
   import type { VideoRecord } from '@cinelib/shared';
   import { Play } from 'lucide-svelte';
-  import { historyStore } from '$lib/stores/storage';
+  import { historyStore, watchHistoryStore } from '$lib/stores/storage';
 
   let { videos = [] }: { videos?: VideoRecord[] } = $props();
 
-  let displayVideos = $derived($historyStore.length > 0 ? $historyStore.slice(0, 6) : videos.slice(0, 6));
-  let isHistory = $derived($historyStore.length > 0);
+  let activeWatchList = $derived($watchHistoryStore.map((w) => w.video));
+  let progressMap = $derived(new Map($watchHistoryStore.map((w) => [w.videoId, w.progress])));
+  let displayVideos = $derived(
+    activeWatchList.length > 0
+      ? activeWatchList.slice(0, 6)
+      : $historyStore.length > 0
+        ? $historyStore.slice(0, 6)
+        : videos.slice(0, 6)
+  );
+  let isHistory = $derived(activeWatchList.length > 0 || $historyStore.length > 0);
   let leftVideos = $derived(displayVideos.slice(0, 5));
   let featuredVideo = $derived(displayVideos[5] || displayVideos[0] || null);
 </script>
@@ -18,7 +26,7 @@
         {isHistory ? 'Continue Watching' : 'Quick Picks'}
       </h2>
       <a
-        href={isHistory ? '/history' : '/library'}
+        href={activeWatchList.length > 0 ? '/continue-watching' : isHistory ? '/history' : '/library'}
         class="text-xs text-slate-400 hover:text-indigo-400 transition-colors"
       >
         View all
@@ -32,6 +40,7 @@
           {#each leftVideos.slice(0, 2) as video (video.id)}
             <a
               href={`/watch/${video.id}`}
+              target="nexify_player"
               class="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#111923] border border-white/[0.08] hover:border-indigo-400/50 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
               <img
@@ -55,6 +64,11 @@
                 </p>
                 <p class="text-[10px] text-slate-300 truncate">{video.provider}</p>
               </div>
+              {#if (progressMap.get(video.id) || 0) > 0}
+                <div class="absolute bottom-0 inset-x-0 h-1 bg-white/15">
+                  <div class="h-full bg-indigo-500" style={`width: ${progressMap.get(video.id)}%`}></div>
+                </div>
+              {/if}
             </a>
           {/each}
         </div>
@@ -64,6 +78,7 @@
             {#each leftVideos.slice(2, 5) as video (video.id)}
               <a
                 href={`/watch/${video.id}`}
+                target="nexify_player"
                 class="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#111923] border border-white/[0.08] hover:border-indigo-400/50 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               >
                 <img
@@ -97,6 +112,7 @@
         <div class="lg:col-span-5 h-full">
           <a
             href={`/watch/${featuredVideo.id}`}
+            target="nexify_player"
             class="group relative flex flex-col justify-between w-full h-full min-h-[220px] rounded-3xl overflow-hidden bg-[#111923] border border-white/[0.08] hover:border-indigo-400/50 transition-all shadow-card-soft p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
           >
             <img

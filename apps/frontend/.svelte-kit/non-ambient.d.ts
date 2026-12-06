@@ -29,12 +29,14 @@ declare module "$app/types" {
 	type MatcherParam<M> = M extends (param : string) => param is (infer U extends string) ? U : string;
 
 	export interface AppTypes {
-		RouteId(): "/" | "/favorites" | "/history" | "/library" | "/stats" | "/watch" | "/watch/[id]";
+		RouteId(): "/" | "/adblock" | "/continue-watching" | "/favorites" | "/history" | "/library" | "/stats" | "/watch" | "/watch/[id]";
 		RouteParams(): {
 			"/watch/[id]": { id: string }
 		};
 		LayoutParams(): {
 			"/": { id?: string | undefined };
+			"/adblock": Record<string, never>;
+			"/continue-watching": Record<string, never>;
 			"/favorites": Record<string, never>;
 			"/history": Record<string, never>;
 			"/library": Record<string, never>;
@@ -42,7 +44,7 @@ declare module "$app/types" {
 			"/watch": { id?: string | undefined };
 			"/watch/[id]": { id: string }
 		};
-		Pathname(): "/" | "/favorites" | "/history" | "/library" | "/stats" | `/watch/${string}` & {};
+		Pathname(): "/" | "/adblock" | "/continue-watching" | "/favorites" | "/history" | "/library" | "/stats" | `/watch/${string}` & {};
 		ResolvedPathname(): `${"" | `/${string}`}${ReturnType<AppTypes['Pathname']>}`;
 		Asset(): string & {};
 	}

@@ -79,6 +79,7 @@
         <div class="flex flex-wrap items-center gap-3">
           <a
             href={`/watch/${currentVideo.id}`}
+            target="nexify_player"
             class="flex items-center gap-2.5 px-6 py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition-all shadow-glow hover:scale-[1.02] active:scale-[0.98]"
           >
             <Play class="w-4 h-4 fill-current ml-0.5" />

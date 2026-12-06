@@ -16,6 +16,8 @@ use crate::services::VideoService;
 
 pub fn build_app(service: VideoService, request_timeout_secs: u64) -> Router {
     routes::api_router(service)
+        .layer(middleware::referrer_policy_layer())
+        .layer(middleware::nosniff_layer())
         .layer(middleware::compression_layer())
         .layer(middleware::cors_layer())
         .layer(middleware::timeout_layer(request_timeout_secs))

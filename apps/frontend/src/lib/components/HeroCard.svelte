@@ -72,6 +72,7 @@
     <div class="flex flex-wrap items-center gap-3 pt-1">
       <a
         href={video ? `/watch/${video.id}` : '/library'}
+        target={video ? 'nexify_player' : undefined}
         class="inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all shadow-accent-glow whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
       >
         <Play class="w-4 h-4 fill-current" />

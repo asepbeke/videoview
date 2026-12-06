@@ -1,27 +1,181 @@
 <script lang="ts">
+  import { page } from '$app/stores';
   import { onMount } from 'svelte';
   import type { VideoRecord } from '@cinelib/shared';
   import {
     ArrowLeft, Maximize2, Bookmark, Share2,
     ExternalLink, Moon, Sun, Monitor, AlertCircle, RefreshCw,
-    Check, User, Calendar, Sparkles
+    Check, User, Calendar, RotateCcw, Play
   } from 'lucide-svelte';
-  import { favoritesStore, historyStore } from '$lib/stores/storage';
-  import VideoCard from './VideoCard.svelte';
+  import { api, sendWatchHistoryBeacon, type WatchStatus } from '$lib/api/client';
+  import { favoritesStore, historyStore, watchHistoryStore } from '$lib/stores/storage';
+  import { playbackTabsStore } from '$lib/stores/playbackTabs';
 
-  let { video, related = [] }: { video: VideoRecord; related?: VideoRecord[] } = $props();
+  let {
+    video,
+    related = [],
+    sessionId,
+    isActiveTab = true,
+    initialSessionTime = 0,
+    restoredPaused = false
+  }: {
+    video: VideoRecord;
+    related?: VideoRecord[];
+    sessionId?: string;
+    isActiveTab?: boolean;
+    initialSessionTime?: number;
+    restoredPaused?: boolean;
+  } = $props();
 
   let theaterMode = $state(false);
   let cinemaLights = $state(false);
   let copied = $state(false);
   let playerContainer: HTMLElement | null = $state(null);
+  let videoEl: HTMLVideoElement | null = $state(null);
   let iframeKey = $state(0);
   let embedError = $state(false);
 
+  // Smart playback persistence & auto-resume state
+  let savedPosition = $state(0);
+  let savedDuration = $state(0);
+  let resumePromptVisible = $state(false);
+  let hasAppliedInitialResume = false;
+  let lastSavedAtMs = 0;
+  let lastKnownTime = 0;
+  let lastKnownDuration = 0;
+  let currentStatus: WatchStatus = 'paused';
+  let isSeeking = false;
+
+  const SAVE_THROTTLE_MS = 5000;
+
   let isFav = $derived($favoritesStore.some((v) => v.id === video.id));
+
+  function formatTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec <= 0) return '0:00';
+    const totalSec = Math.floor(sec);
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) {
+      return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function persistPlayback(status: WatchStatus, useBeacon = false, force = false) {
+    const now = Date.now();
+    if (!force && now - lastSavedAtMs < SAVE_THROTTLE_MS) return;
+    lastSavedAtMs = now;
+
+    const cur = videoEl ? videoEl.currentTime || 0 : lastKnownTime;
+    const dur = videoEl && Number.isFinite(videoEl.duration) ? videoEl.duration : lastKnownDuration;
+    lastKnownTime = cur;
+    lastKnownDuration = dur;
+    currentStatus = status;
+
+    const progress = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+    watchHistoryStore.upsertLocal(video, cur, dur, progress, status);
+    if (sessionId) {
+      playbackTabsStore.updateTabProgress(sessionId, cur, dur, status, useBeacon);
+    }
+
+    const payload = {
+      videoId: video.id,
+      currentTime: cur,
+      duration: dur,
+      progress,
+      status
+    };
+
+    if (useBeacon) {
+      sendWatchHistoryBeacon(payload);
+    } else {
+      api.upsertWatchHistory(payload).catch(() => {});
+    }
+  }
+
+  function applyResumePosition(targetSec: number) {
+    if (!videoEl || !Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+    if (targetSec > 0 && targetSec < videoEl.duration - 2) {
+      videoEl.currentTime = targetSec;
+      lastKnownTime = targetSec;
+    }
+  }
+
+  function handleLoadedMetadata() {
+    if (!videoEl) return;
+    lastKnownDuration = Number.isFinite(videoEl.duration) ? videoEl.duration : 0;
+    if (hasAppliedInitialResume) return;
+
+    if (savedPosition > 2 && lastKnownDuration > 0 && savedPosition < lastKnownDuration - 2) {
+      hasAppliedInitialResume = true;
+      applyResumePosition(savedPosition);
+      resumePromptVisible = true;
+    }
+  }
+
+  function handleStartOver() {
+    resumePromptVisible = false;
+    savedPosition = 0;
+    if (videoEl) {
+      videoEl.currentTime = 0;
+      lastKnownTime = 0;
+      videoEl.play().catch(() => {});
+    }
+    persistPlayback('playing', false, true);
+  }
+
+  function handleResumeNow() {
+    resumePromptVisible = false;
+    if (videoEl && savedPosition > 0) {
+      applyResumePosition(savedPosition);
+      videoEl.play().catch(() => {});
+    }
+  }
 
   onMount(() => {
     historyStore.add(video);
+    hasAppliedInitialResume = false;
+    savedPosition = 0;
+    savedDuration = 0;
+    resumePromptVisible = false;
+
+    const tParam = Number($page.url.searchParams.get('t') || 0);
+    if (Number.isFinite(tParam) && tParam > 2) {
+      savedPosition = tParam;
+    } else if (initialSessionTime > 2) {
+      savedPosition = initialSessionTime;
+    }
+
+    const localSaved = watchHistoryStore.getLocalByVideo(video.id);
+    if (savedPosition <= 2 && localSaved && localSaved.status !== 'completed' && localSaved.currentTime > 2) {
+      savedPosition = localSaved.currentTime;
+      savedDuration = localSaved.duration;
+    }
+
+    api.getWatchHistoryByVideo(video.id).then((res) => {
+      if (res.success && res.data && res.data.status !== 'completed' && res.data.currentTime > 2) {
+        savedPosition = res.data.currentTime;
+        savedDuration = res.data.duration;
+        if (videoEl && videoEl.readyState >= 1 && !hasAppliedInitialResume) {
+          handleLoadedMetadata();
+        } else if (!isDirect) {
+          resumePromptVisible = true;
+        }
+      } else if (!isDirect) {
+        persistPlayback('playing', false, true);
+      }
+    });
+
+    function onVisibilityChange() {
+      if (document.visibilityState === 'hidden') {
+        persistPlayback('paused', true, true);
+      }
+    }
+
+    function onPageHide() {
+      persistPlayback('paused', true, true);
+    }
 
     function onKeyDown(e: KeyboardEvent) {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
@@ -34,7 +188,14 @@
     }
 
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pagehide', onPageHide);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      persistPlayback(currentStatus === 'completed' ? 'completed' : 'paused', true, true);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   });
 
   function toggleFav() {
@@ -57,6 +218,13 @@
       document.exitFullscreen().catch(() => {});
     }
   }
+
+  $effect(() => {
+    if (!isActiveTab && videoEl && !videoEl.paused) {
+      videoEl.pause();
+      persistPlayback('paused', false, true);
+    }
+  });
 
   let isDirect = $derived(
     video.videoUrl.endsWith('.mp4') || video.videoUrl.endsWith('.webm') || video.videoUrl.endsWith('.m3u8')
@@ -153,13 +321,67 @@
       </div>
     </div>
 
+    <!-- Resume Indicator Banner -->
+    {#if resumePromptVisible && savedPosition > 2}
+      <div class="mb-3 px-4 py-2.5 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-100">
+          <Play class="w-4 h-4 text-indigo-400 fill-current shrink-0" />
+          <span>
+            Resume from <strong class="font-mono text-white">{formatTime(savedPosition)}</strong>
+            {#if savedDuration > 0}
+              <span class="text-slate-400 font-mono"> / {formatTime(savedDuration)}</span>
+            {/if}
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          {#if isDirect}
+            <button
+              type="button"
+              onclick={handleResumeNow}
+              class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors"
+            >
+              Resume
+            </button>
+            <button
+              type="button"
+              onclick={handleStartOver}
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-xs font-medium transition-colors"
+            >
+              <RotateCcw class="w-3 h-3" />
+              <span>Start from Beginning</span>
+            </button>
+          {/if}
+        </div>
+      </div>
+    {/if}
+
     <!-- Video Stage -->
     <div
       bind:this={playerContainer}
       class="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-2xl group"
     >
       {#if isDirect}
-        <video src={video.videoUrl} controls autoplay class="w-full h-full object-contain">
+        <video
+          bind:this={videoEl}
+          src={video.videoUrl}
+          controls
+          autoplay={!restoredPaused}
+          onloadedmetadata={handleLoadedMetadata}
+          onplay={() => persistPlayback('playing', false, true)}
+          onpause={() => persistPlayback('paused', false, true)}
+          onseeking={() => (isSeeking = true)}
+          onseeked={() => {
+            isSeeking = false;
+            persistPlayback(videoEl?.paused ? 'paused' : 'playing', false, true);
+          }}
+          ontimeupdate={() => {
+            if (!isSeeking && videoEl && !videoEl.paused) {
+              persistPlayback('playing', false, false);
+            }
+          }}
+          onended={() => persistPlayback('completed', false, true)}
+          class="w-full h-full object-contain"
+        >
           <track kind="captions" />
         </video>
       {:else if video.playback?.streamUrl && !embedError}
@@ -168,6 +390,7 @@
             src={video.playback.streamUrl}
             title={video.title}
             class="w-full h-full border-0"
+            referrerpolicy="no-referrer"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowfullscreen
             onerror={() => (embedError = true)}
@@ -274,24 +497,5 @@
         </div>
       </div>
     </div>
-
-    <!-- Related Videos -->
-    {#if related.length > 0}
-      <div class="mt-12">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2">
-            <Sparkles class="w-4 h-4 text-indigo-400" />
-            <h2 class="text-lg font-bold text-white tracking-tight">Related Releases</h2>
-          </div>
-          <span class="text-xs text-slate-500 font-mono">From {video.provider} & {video.username}</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {#each related as item (item.id)}
-            <VideoCard video={item} compact={true} layout="portrait" />
-          {/each}
-        </div>
-      </div>
-    {/if}
   </div>
 </div>

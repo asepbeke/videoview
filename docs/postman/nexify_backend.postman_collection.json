@@ -299,9 +299,113 @@
       "name": "Favorites & History",
       "item": [
         {
-          "name": "Get Favorites",
+          "name": "List Favorites (Paginated)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success is true', () => pm.expect(json.success).to.eql(true));",
+                  "pm.test('data is array', () => pm.expect(json.data).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/favorites?page=1&limit=24&sort=newest",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "favorites"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "24" },
+                { "key": "sort", "value": "newest", "description": "newest | oldest | title_asc | title_desc" },
+                { "key": "search", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Check Favorite Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('has isFavorite boolean', () => pm.expect(pm.response.json().data.isFavorite).to.be.a('boolean'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/favorites/{{videoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "favorites", "{{videoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Add Favorite by ID (POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('isFavorite is true', () => pm.expect(pm.response.json().data.isFavorite).to.eql(true));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/favorites/{{videoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "favorites", "{{videoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Remove Favorite by ID (DELETE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('isFavorite is false', () => pm.expect(pm.response.json().data.isFavorite).to.eql(false));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/favorites/{{videoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "favorites", "{{videoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Clear All Favorites (DELETE)",
+          "request": {
+            "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/favorites",
@@ -311,7 +415,7 @@
           }
         },
         {
-          "name": "Verify Favorite (POST)",
+          "name": "Add/Verify Favorite (Legacy Body POST)",
           "request": {
             "method": "POST",
             "header": [
@@ -355,6 +459,85 @@
               "raw": "{{baseUrl}}/api/history",
               "host": ["{{baseUrl}}"],
               "path": ["api", "history"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Adblock & Playback",
+      "item": [
+        {
+          "name": "Get Adblock Rules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('has verifiedDomains', () => pm.expect(json.data.verifiedDomains).to.be.an('array'));",
+                  "pm.test('has protectedVideoDomains', () => pm.expect(json.data.protectedVideoDomains).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/playback/adblock-rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "playback", "adblock-rules"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Adblock Rules (POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(pm.response.json().success).to.eql(true));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/playback/adblock-rules/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "playback", "adblock-rules", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Download Windows Hosts Block",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/playback/adblock-rules/hosts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "playback", "adblock-rules", "hosts"]
+            }
+          }
+        },
+        {
+          "name": "Get uBlock / AdGuard Filter List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/playback/adblock-rules/ublock",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "playback", "adblock-rules", "ublock"]
             }
           }
         }

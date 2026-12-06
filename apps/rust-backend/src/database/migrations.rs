@@ -130,5 +130,59 @@ pub async fn apply_safe_migrations(pool: &SqlitePool) -> Result<(), sqlx::Error>
     .execute(pool)
     .await?;
 
+    // Separate watch_history table referencing videos(id) with ON DELETE CASCADE
+    sqlx::query(
+        r#"
+        CREATE TABLE IF NOT EXISTS watch_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            video_id INTEGER NOT NULL UNIQUE,
+            current_time REAL NOT NULL DEFAULT 0.0,
+            duration REAL NOT NULL DEFAULT 0.0,
+            progress REAL NOT NULL DEFAULT 0.0,
+            status TEXT NOT NULL DEFAULT 'paused' CHECK (status IN ('playing', 'paused', 'completed')),
+            last_watched_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+        )
+        "#,
+    )
+    .execute(pool)
+    .await?;
+
+    sqlx::query(
+        "CREATE INDEX IF NOT EXISTS idx_watch_history_last_watched ON watch_history(status, last_watched_at DESC, id DESC)",
+    )
+    .execute(pool)
+    .await?;
+
+    // Separate playback_sessions table for browser-style multi-tab player
+    sqlx::query(
+        r#"
+        CREATE TABLE IF NOT EXISTS playback_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id TEXT NOT NULL UNIQUE,
+            video_id INTEGER NOT NULL,
+            "current_time" REAL NOT NULL DEFAULT 0.0,
+            duration REAL NOT NULL DEFAULT 0.0,
+            status TEXT NOT NULL DEFAULT 'paused' CHECK (status IN ('playing', 'paused', 'completed')),
+            is_active INTEGER NOT NULL DEFAULT 0,
+            is_closed INTEGER NOT NULL DEFAULT 0,
+            last_watched_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+        )
+        "#,
+    )
+    .execute(pool)
+    .await?;
+
+    sqlx::query(
+        "CREATE INDEX IF NOT EXISTS idx_playback_sessions_open ON playback_sessions(is_closed, last_watched_at DESC, id DESC)",
+    )
+    .execute(pool)
+    .await?;
+
     Ok(())
 }

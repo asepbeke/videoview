@@ -8,8 +8,10 @@ use crate::cache::TtlCache;
 use crate::database::get_data_version;
 use crate::errors::AppError;
 use crate::models::{
-    CategoryItem, FavoriteStatus, HealthData, PaginatedVideos, PaginationMeta, SourceItem,
-    ValidatedVideoQuery, VideoRecord,
+    CategoryItem, ContinueWatchingItem, CreatePlaybackSessionBody, FavoriteStatus, HealthData,
+    PaginatedVideos, PaginatedWatchHistory, PaginationMeta, PlaybackSessionItem, SourceItem,
+    UpdatePlaybackSessionBody, UpsertWatchHistoryBody, ValidatedVideoQuery, VideoRecord,
+    WatchHistoryEntry, WatchStatus,
 };
 use crate::repositories::VideoRepository;
 use crate::utils::sanitize_row;
@@ -236,5 +238,200 @@ impl VideoService {
 
     pub async fn clear_favorites(&self) -> Result<(), AppError> {
         self.repo.clear_favorites().await
+    }
+
+    pub async fn upsert_watch_history(
+        &self,
+        body: &UpsertWatchHistoryBody,
+    ) -> Result<WatchHistoryEntry, AppError> {
+        if self.get_video_by_id(body.video_id).await?.is_none() {
+            return Err(AppError::NotFound("Video not found".to_string()));
+        }
+
+        let duration = if body.duration.is_finite() && body.duration > 0.0 {
+            body.duration
+        } else {
+            0.0
+        };
+        let mut current_time = if body.current_time.is_finite() && body.current_time >= 0.0 {
+            body.current_time
+        } else {
+            0.0
+        };
+        if duration > 0.0 && current_time > duration {
+            current_time = duration;
+        }
+
+        let raw_progress = body.progress.unwrap_or_else(|| {
+            if duration > 0.0 {
+                (current_time / duration) * 100.0
+            } else {
+                0.0
+            }
+        });
+        let progress = if raw_progress.is_finite() {
+            raw_progress.clamp(0.0, 100.0)
+        } else {
+            0.0
+        };
+
+        let status = match body.status {
+            Some(s) => s,
+            None => {
+                if progress >= 98.0 && duration > 0.0 {
+                    WatchStatus::Completed
+                } else {
+                    WatchStatus::Paused
+                }
+            }
+        };
+
+        self.repo
+            .upsert_watch_history(body.video_id, current_time, duration, progress, status)
+            .await
+    }
+
+    pub async fn get_watch_history_by_video(
+        &self,
+        video_id: i64,
+    ) -> Result<Option<WatchHistoryEntry>, AppError> {
+        self.repo.find_watch_history_by_video(video_id).await
+    }
+
+    pub async fn get_watch_history_list(
+        &self,
+        page: i64,
+        limit: i64,
+        include_completed: bool,
+    ) -> Result<PaginatedWatchHistory, AppError> {
+        let (rows, total) = self
+            .repo
+            .find_watch_history_list(page, limit, include_completed)
+            .await?;
+
+        let data = rows
+            .into_iter()
+            .map(|(entry, video_row)| ContinueWatchingItem {
+                id: entry.id,
+                video_id: entry.video_id,
+                current_time: entry.current_time,
+                duration: entry.duration,
+                progress: entry.progress,
+                status: entry.status,
+                last_watched_at: entry.last_watched_at,
+                created_at: entry.created_at,
+                updated_at: entry.updated_at,
+                video: sanitize_row(video_row),
+            })
+            .collect();
+
+        let total_pages = if total == 0 {
+            0
+        } else {
+            (total + limit - 1) / limit
+        };
+
+        Ok(PaginatedWatchHistory {
+            data,
+            pagination: PaginationMeta {
+                page,
+                limit,
+                total,
+                total_pages,
+            },
+        })
+    }
+
+    pub async fn delete_watch_history(&self, video_id: i64) -> Result<(), AppError> {
+        self.repo.delete_watch_history(video_id).await
+    }
+
+    pub async fn get_playback_sessions(&self) -> Result<Vec<PlaybackSessionItem>, AppError> {
+        let rows = self.repo.find_open_playback_sessions().await?;
+        Ok(rows
+            .into_iter()
+            .map(
+                |(
+                    id,
+                    session_id,
+                    video_id,
+                    current_time,
+                    duration,
+                    status,
+                    is_active,
+                    is_closed,
+                    last_watched_at,
+                    created_at,
+                    updated_at,
+                    video_row,
+                )| PlaybackSessionItem {
+                    id,
+                    session_id,
+                    video_id,
+                    current_time,
+                    duration,
+                    status,
+                    is_active,
+                    is_closed,
+                    last_watched_at,
+                    created_at,
+                    updated_at,
+                    video: sanitize_row(video_row),
+                },
+            )
+            .collect())
+    }
+
+    pub async fn create_playback_session(
+        &self,
+        body: &CreatePlaybackSessionBody,
+    ) -> Result<Vec<PlaybackSessionItem>, AppError> {
+        if self.get_video_by_id(body.video_id).await?.is_none() {
+            return Err(AppError::NotFound("Video not found".to_string()));
+        }
+        let cur = if body.current_time.is_finite() && body.current_time >= 0.0 {
+            body.current_time
+        } else {
+            0.0
+        };
+        let dur = if body.duration.is_finite() && body.duration >= 0.0 {
+            body.duration
+        } else {
+            0.0
+        };
+        self.repo
+            .upsert_playback_session(
+                &body.session_id,
+                body.video_id,
+                cur,
+                dur,
+                body.status.unwrap_or(WatchStatus::Paused),
+                body.is_active.unwrap_or(true),
+            )
+            .await?;
+        self.get_playback_sessions().await
+    }
+
+    pub async fn update_playback_session(
+        &self,
+        session_id: &str,
+        body: &UpdatePlaybackSessionBody,
+    ) -> Result<bool, AppError> {
+        let cur = body
+            .current_time
+            .filter(|v| v.is_finite() && *v >= 0.0);
+        let dur = body.duration.filter(|v| v.is_finite() && *v >= 0.0);
+        self.repo
+            .update_playback_session(session_id, cur, dur, body.status, body.is_active)
+            .await
+    }
+
+    pub async fn close_playback_session(&self, session_id: &str) -> Result<(), AppError> {
+        self.repo.close_playback_session(session_id).await
+    }
+
+    pub async fn restore_playback_sessions(&self) -> Result<Vec<PlaybackSessionItem>, AppError> {
+        self.repo.pause_all_open_sessions().await?;
+        self.get_playback_sessions().await
     }
 }

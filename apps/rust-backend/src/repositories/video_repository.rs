@@ -2,7 +2,10 @@ use sqlx::{QueryBuilder, Row, Sqlite, SqlitePool};
 
 use crate::database::DatabaseCapabilities;
 use crate::errors::AppError;
-use crate::models::{CategoryItem, SortOrder, SourceItem, ValidatedVideoQuery, VideoRow};
+use crate::models::{
+    CategoryItem, SortOrder, SourceItem, ValidatedVideoQuery, VideoRow, WatchHistoryEntry,
+    WatchStatus,
+};
 
 const FALLBACK_PAGE_NUM_SQL: &str = "CASE WHEN instr(source_page, '/page-') > 0 THEN CAST(substr(source_page, instr(source_page, '/page-') + 6) AS INTEGER) ELSE 0 END";
 const FALLBACK_PAGE_NUM_ALIASED_SQL: &str = "CASE WHEN instr(v.source_page, '/page-') > 0 THEN CAST(substr(v.source_page, instr(v.source_page, '/page-') + 6) AS INTEGER) ELSE 0 END";
@@ -380,5 +383,327 @@ impl VideoRepository {
 
         let rows = data_qb.build_query_as::<VideoRow>().fetch_all(&self.pool).await?;
         Ok((rows, total))
+    }
+
+    pub async fn upsert_watch_history(
+        &self,
+        video_id: i64,
+        current_time: f64,
+        duration: f64,
+        progress: f64,
+        status: WatchStatus,
+    ) -> Result<WatchHistoryEntry, AppError> {
+        sqlx::query(
+            r#"
+            INSERT INTO watch_history (video_id, "current_time", duration, progress, status)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(video_id) DO UPDATE SET
+                "current_time" = CASE
+                    WHEN excluded."current_time" > 0 OR excluded.status = 'completed' OR (excluded.duration > 0 AND excluded."current_time" = 0)
+                    THEN excluded."current_time"
+                    ELSE watch_history."current_time"
+                END,
+                duration = CASE
+                    WHEN excluded.duration > 0 THEN excluded.duration
+                    ELSE watch_history.duration
+                END,
+                progress = CASE
+                    WHEN excluded."current_time" > 0 OR excluded.status = 'completed' OR (excluded.duration > 0 AND excluded."current_time" = 0)
+                    THEN excluded.progress
+                    ELSE watch_history.progress
+                END,
+                status = excluded.status,
+                last_watched_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            "#,
+        )
+        .bind(video_id)
+        .bind(current_time)
+        .bind(duration)
+        .bind(progress)
+        .bind(status.as_str())
+        .execute(&self.pool)
+        .await?;
+
+        self.find_watch_history_by_video(video_id)
+            .await?
+            .ok_or_else(|| AppError::Internal("Failed to fetch upserted watch history".to_string()))
+    }
+
+    pub async fn find_watch_history_by_video(
+        &self,
+        video_id: i64,
+    ) -> Result<Option<WatchHistoryEntry>, AppError> {
+        let row = sqlx::query(
+            "SELECT id, video_id, \"current_time\" as current_time, duration, progress, status, last_watched_at, created_at, updated_at FROM watch_history WHERE video_id = ?",
+        )
+        .bind(video_id)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(row.map(|r| WatchHistoryEntry {
+            id: r.try_get("id").unwrap_or(0),
+            video_id: r.try_get("video_id").unwrap_or(video_id),
+            current_time: r.try_get("current_time").unwrap_or(0.0),
+            duration: r.try_get("duration").unwrap_or(0.0),
+            progress: r.try_get("progress").unwrap_or(0.0),
+            status: r.try_get("status").unwrap_or_else(|_| "paused".to_string()),
+            last_watched_at: r.try_get("last_watched_at").unwrap_or_default(),
+            created_at: r.try_get("created_at").unwrap_or_default(),
+            updated_at: r.try_get("updated_at").unwrap_or_default(),
+        }))
+    }
+
+    pub async fn find_watch_history_list(
+        &self,
+        page: i64,
+        limit: i64,
+        include_completed: bool,
+    ) -> Result<(Vec<(WatchHistoryEntry, VideoRow)>, i64), AppError> {
+        let offset = (page - 1) * limit;
+        let filter_sql = if include_completed {
+            ""
+        } else {
+            " WHERE w.status != 'completed'"
+        };
+
+        let count_sql = format!(
+            "SELECT count(*) FROM watch_history w INNER JOIN videos v ON v.id = w.video_id{filter_sql}"
+        );
+        let total = sqlx::query_scalar::<_, i64>(&count_sql)
+            .fetch_one(&self.pool)
+            .await?;
+
+        let cols = self.select_columns(true);
+        let data_sql = format!(
+            r#"
+            SELECT
+                w.id as wh_id, w.video_id as wh_video_id, w."current_time" as wh_current_time,
+                w.duration as wh_duration, w.progress as wh_progress, w.status as wh_status,
+                w.last_watched_at as wh_last_watched_at, w.created_at as wh_created_at,
+                w.updated_at as wh_updated_at,
+                {cols}
+            FROM watch_history w
+            INNER JOIN videos v ON v.id = w.video_id
+            {filter_sql}
+            ORDER BY w.last_watched_at DESC, w.id DESC
+            LIMIT ? OFFSET ?
+            "#
+        );
+
+        let rows = sqlx::query(&data_sql)
+            .bind(limit)
+            .bind(offset)
+            .fetch_all(&self.pool)
+            .await?;
+
+        let items = rows
+            .into_iter()
+            .map(|r| {
+                let entry = WatchHistoryEntry {
+                    id: r.try_get("wh_id").unwrap_or(0),
+                    video_id: r.try_get("wh_video_id").unwrap_or(0),
+                    current_time: r.try_get("wh_current_time").unwrap_or(0.0),
+                    duration: r.try_get("wh_duration").unwrap_or(0.0),
+                    progress: r.try_get("wh_progress").unwrap_or(0.0),
+                    status: r.try_get("wh_status").unwrap_or_else(|_| "paused".to_string()),
+                    last_watched_at: r.try_get("wh_last_watched_at").unwrap_or_default(),
+                    created_at: r.try_get("wh_created_at").unwrap_or_default(),
+                    updated_at: r.try_get("wh_updated_at").unwrap_or_default(),
+                };
+                let video = VideoRow {
+                    id: r.try_get("id").unwrap_or(0),
+                    post_id: r.try_get("post_id").ok(),
+                    username: r.try_get("username").ok(),
+                    post_title: r.try_get("post_title").ok(),
+                    image_url: r.try_get("image_url").ok(),
+                    video_url: r.try_get("video_url").ok(),
+                    provider: r.try_get("provider").ok(),
+                    link_name: r.try_get("link_name").ok(),
+                    source_page: r.try_get("source_page").ok(),
+                    created_at: r.try_get("created_at").ok(),
+                    page_num: r.try_get("page_num").ok().flatten(),
+                    favorited_at: None,
+                };
+                (entry, video)
+            })
+            .collect();
+
+        Ok((items, total))
+    }
+
+    pub async fn delete_watch_history(&self, video_id: i64) -> Result<(), AppError> {
+        sqlx::query("DELETE FROM watch_history WHERE video_id = ?")
+            .bind(video_id)
+            .execute(&self.pool)
+            .await?;
+        Ok(())
+    }
+
+    pub async fn find_open_playback_sessions(
+        &self,
+    ) -> Result<Vec<(i64, String, i64, f64, f64, String, bool, bool, String, String, String, VideoRow)>, AppError> {
+        let cols = self.select_columns(true);
+        let sql = format!(
+            r#"
+            SELECT
+                s.id as ps_id, s.session_id as ps_session_id, s.video_id as ps_video_id,
+                s."current_time" as ps_current_time, s.duration as ps_duration,
+                s.status as ps_status, s.is_active as ps_is_active, s.is_closed as ps_is_closed,
+                s.last_watched_at as ps_last_watched_at, s.created_at as ps_created_at,
+                s.updated_at as ps_updated_at,
+                {cols}
+            FROM playback_sessions s
+            INNER JOIN videos v ON v.id = s.video_id
+            WHERE s.is_closed = 0
+            ORDER BY s.id ASC
+            "#
+        );
+
+        let rows = sqlx::query(&sql).fetch_all(&self.pool).await?;
+        Ok(rows
+            .into_iter()
+            .map(|r| {
+                let video = VideoRow {
+                    id: r.try_get("id").unwrap_or(0),
+                    post_id: r.try_get("post_id").ok(),
+                    username: r.try_get("username").ok(),
+                    post_title: r.try_get("post_title").ok(),
+                    image_url: r.try_get("image_url").ok(),
+                    video_url: r.try_get("video_url").ok(),
+                    provider: r.try_get("provider").ok(),
+                    link_name: r.try_get("link_name").ok(),
+                    source_page: r.try_get("source_page").ok(),
+                    created_at: r.try_get("created_at").ok(),
+                    page_num: r.try_get("page_num").ok().flatten(),
+                    favorited_at: None,
+                };
+                (
+                    r.try_get("ps_id").unwrap_or(0),
+                    r.try_get("ps_session_id").unwrap_or_default(),
+                    r.try_get("ps_video_id").unwrap_or(0),
+                    r.try_get("ps_current_time").unwrap_or(0.0),
+                    r.try_get("ps_duration").unwrap_or(0.0),
+                    r.try_get("ps_status").unwrap_or_else(|_| "paused".to_string()),
+                    r.try_get::<i64, _>("ps_is_active").unwrap_or(0) == 1,
+                    r.try_get::<i64, _>("ps_is_closed").unwrap_or(0) == 1,
+                    r.try_get("ps_last_watched_at").unwrap_or_default(),
+                    r.try_get("ps_created_at").unwrap_or_default(),
+                    r.try_get("ps_updated_at").unwrap_or_default(),
+                    video,
+                )
+            })
+            .collect())
+    }
+
+    pub async fn upsert_playback_session(
+        &self,
+        session_id: &str,
+        video_id: i64,
+        current_time: f64,
+        duration: f64,
+        status: WatchStatus,
+        is_active: bool,
+    ) -> Result<(), AppError> {
+        if is_active {
+            sqlx::query("UPDATE playback_sessions SET is_active = 0 WHERE is_closed = 0 AND session_id != ?")
+                .bind(session_id)
+                .execute(&self.pool)
+                .await?;
+        }
+
+        sqlx::query(
+            r#"
+            INSERT INTO playback_sessions (session_id, video_id, "current_time", duration, status, is_active, is_closed)
+            VALUES (?, ?, ?, ?, ?, ?, 0)
+            ON CONFLICT(session_id) DO UPDATE SET
+                "current_time" = CASE
+                    WHEN excluded."current_time" > 0 OR excluded.status = 'completed' OR (excluded.duration > 0 AND excluded."current_time" = 0)
+                    THEN excluded."current_time"
+                    ELSE playback_sessions."current_time"
+                END,
+                duration = CASE
+                    WHEN excluded.duration > 0 THEN excluded.duration
+                    ELSE playback_sessions.duration
+                END,
+                status = excluded.status,
+                is_active = excluded.is_active,
+                is_closed = 0,
+                last_watched_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            "#,
+        )
+        .bind(session_id)
+        .bind(video_id)
+        .bind(current_time)
+        .bind(duration)
+        .bind(status.as_str())
+        .bind(if is_active { 1 } else { 0 })
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn update_playback_session(
+        &self,
+        session_id: &str,
+        current_time: Option<f64>,
+        duration: Option<f64>,
+        status: Option<WatchStatus>,
+        is_active: Option<bool>,
+    ) -> Result<bool, AppError> {
+        if is_active == Some(true) {
+            sqlx::query("UPDATE playback_sessions SET is_active = 0 WHERE is_closed = 0 AND session_id != ?")
+                .bind(session_id)
+                .execute(&self.pool)
+                .await?;
+        }
+
+        let res = sqlx::query(
+            r#"
+            UPDATE playback_sessions
+            SET
+                "current_time" = COALESCE(?, "current_time"),
+                duration = COALESCE(?, duration),
+                status = COALESCE(?, status),
+                is_active = COALESCE(?, is_active),
+                last_watched_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            WHERE session_id = ?
+            "#,
+        )
+        .bind(current_time)
+        .bind(duration)
+        .bind(status.map(|s| s.as_str()))
+        .bind(is_active.map(|b| if b { 1i64 } else { 0i64 }))
+        .bind(session_id)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(res.rows_affected() > 0)
+    }
+
+    pub async fn close_playback_session(&self, session_id: &str) -> Result<(), AppError> {
+        sqlx::query(
+            r#"
+            UPDATE playback_sessions
+            SET is_closed = 1, is_active = 0, status = 'paused', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            WHERE session_id = ?
+            "#,
+        )
+        .bind(session_id)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    pub async fn pause_all_open_sessions(&self) -> Result<(), AppError> {
+        sqlx::query(
+            "UPDATE playback_sessions SET status = 'paused' WHERE is_closed = 0 AND status = 'playing'",
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
     }
 }

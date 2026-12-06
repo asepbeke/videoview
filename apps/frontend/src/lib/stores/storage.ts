@@ -1,9 +1,10 @@
 import { writable } from 'svelte/store';
 import type { VideoRecord } from '@cinelib/shared';
-import { api } from '$lib/api/client';
+import { api, type ContinueWatchingItem, type WatchStatus } from '$lib/api/client';
 
 const FAVORITES_KEY = 'cinelib_s5_favorites';
 const HISTORY_KEY = 'cinelib_s5_history';
+const WATCH_HISTORY_KEY = 'cinelib_s5_watch_history';
 
 export interface ToastMessage {
   id: number;
@@ -206,3 +207,91 @@ function createHistoryStore() {
 
 export const favoritesStore = createFavoritesStore();
 export const historyStore = createHistoryStore();
+
+function createWatchHistoryStore() {
+  const { subscribe, set, update } = writable<ContinueWatchingItem[]>([]);
+  let initialized = false;
+
+  function readLocal(): ContinueWatchingItem[] {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(WATCH_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeLocal(list: ContinueWatchingItem[]) {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(WATCH_HISTORY_KEY, JSON.stringify(list.slice(0, 50)));
+    }
+  }
+
+  return {
+    subscribe,
+    init: async () => {
+      if (typeof window === 'undefined' || initialized) return;
+      initialized = true;
+      set(readLocal());
+      const res = await api.getWatchHistory({ page: 1, limit: 24 });
+      if (res.success && Array.isArray(res.data)) {
+        set(res.data);
+        writeLocal(res.data);
+      }
+    },
+    refresh: async () => {
+      const res = await api.getWatchHistory({ page: 1, limit: 24 });
+      if (res.success && Array.isArray(res.data)) {
+        set(res.data);
+        writeLocal(res.data);
+      }
+    },
+    upsertLocal: (
+      video: VideoRecord,
+      currentTime: number,
+      duration: number,
+      progress: number,
+      status: WatchStatus
+    ) => {
+      const now = new Date().toISOString();
+      update((list) => {
+        const filtered = list.filter((i) => i.videoId !== video.id);
+        if (status === 'completed') {
+          writeLocal(filtered);
+          return filtered;
+        }
+        const entry: ContinueWatchingItem = {
+          id: video.id,
+          videoId: video.id,
+          currentTime,
+          duration,
+          progress,
+          status,
+          lastWatchedAt: now,
+          createdAt: now,
+          updatedAt: now,
+          video
+        };
+        const updated = [entry, ...filtered];
+        writeLocal(updated);
+        return updated;
+      });
+    },
+    getLocalByVideo: (videoId: number): ContinueWatchingItem | undefined => {
+      return readLocal().find((i) => i.videoId === videoId);
+    },
+    remove: async (videoId: number) => {
+      update((list) => {
+        const updated = list.filter((i) => i.videoId !== videoId);
+        writeLocal(updated);
+        return updated;
+      });
+      await api.deleteWatchHistory(videoId);
+      toastStore.show('Removed from Continue Watching', 'info');
+    }
+  };
+}
+
+export const watchHistoryStore = createWatchHistoryStore();

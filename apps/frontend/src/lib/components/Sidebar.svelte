@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { Home, LayoutGrid, Heart, History, BarChart2, Clock } from 'lucide-svelte';
-  import { favoritesStore, historyStore } from '$lib/stores/storage';
+  import { Home, LayoutGrid, Heart, History, BarChart2, Clock, Shield, PlayCircle } from 'lucide-svelte';
+  import { favoritesStore, historyStore, watchHistoryStore } from '$lib/stores/storage';
 
   let currentPath = $derived($page.url.pathname);
   let currentSort = $derived($page.url.searchParams.get('sort') || '');
@@ -9,6 +9,7 @@
   const mainNav = [
     { label: 'Home', href: '/', icon: Home },
     { label: 'Gallery', href: '/library', icon: LayoutGrid },
+    { label: 'Continue Watching', href: '/continue-watching', icon: PlayCircle },
     { label: 'Favorites', href: '/favorites', icon: Heart },
   ];
 
@@ -67,6 +68,10 @@
               <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono">
                 {$favoritesStore.length}
               </span>
+            {:else if item.label === 'Continue Watching' && $watchHistoryStore.length > 0}
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">
+                {$watchHistoryStore.length}
+              </span>
             {/if}
           </a>
         {/each}
@@ -109,8 +114,21 @@
     </div>
   </div>
 
-  <!-- Bottom: Analytics -->
-  <div class="pt-6 border-t border-white/[0.06]">
+  <!-- Bottom: Adblock & Analytics -->
+  <div class="pt-6 border-t border-white/[0.06] space-y-1.5">
+    <a
+      href="/adblock"
+      aria-current={currentPath.startsWith('/adblock') ? 'page' : undefined}
+      class={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+        currentPath.startsWith('/adblock')
+          ? 'bg-indigo-500/15 text-indigo-300 font-semibold border border-indigo-500/30'
+          : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
+      }`}
+    >
+      <Shield class={`w-4 h-4 ${currentPath.startsWith('/adblock') ? 'text-indigo-400' : 'text-slate-400'}`} />
+      <span>Adblock Rules</span>
+    </a>
+
     <a
       href="/stats"
       aria-current={currentPath.startsWith('/stats') ? 'page' : undefined}
