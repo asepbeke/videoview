@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Plus, X, RotateCcw, Pause, PanelLeftClose } from 'lucide-svelte';
+  import { Plus, X, RotateCcw, Pause, PanelLeftClose, RefreshCw } from 'lucide-svelte';
   import type { PlaybackSessionItem } from '$lib/api/client';
 
   let {
@@ -9,6 +9,7 @@
     recentlyAddedSessionId = null,
     onSelectTab,
     onCloseTab,
+    onReloadTab,
     onReopenClosed,
     onHide
   }: {
@@ -18,6 +19,7 @@
     recentlyAddedSessionId?: string | null;
     onSelectTab: (tab: PlaybackSessionItem) => void;
     onCloseTab: (sessionId: string) => void;
+    onReloadTab?: (sessionId: string) => void;
     onReopenClosed: () => void;
     onHide: () => void;
   } = $props();
@@ -129,18 +131,35 @@
           </div>
         </div>
 
-        <!-- Close Button -->
-        <button
-          type="button"
-          onclick={(e) => {
-            e.stopPropagation();
-            onCloseTab(tab.sessionId);
-          }}
-          aria-label={`Close tab ${tab.video.title}`}
-          class="p-1 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors shrink-0"
-        >
-          <X class="w-3.5 h-3.5" />
-        </button>
+        <!-- Reload & Close Buttons -->
+        <div class="flex items-center gap-0.5 shrink-0">
+          {#if onReloadTab}
+            <button
+              type="button"
+              onclick={(e) => {
+                e.stopPropagation();
+                onReloadTab(tab.sessionId);
+              }}
+              title={`Reload ${tab.video.title}`}
+              aria-label={`Reload tab ${tab.video.title}`}
+              class="p-1 rounded-lg text-slate-500 hover:text-indigo-300 hover:bg-white/10 transition-colors"
+            >
+              <RefreshCw class="w-3 h-3" />
+            </button>
+          {/if}
+
+          <button
+            type="button"
+            onclick={(e) => {
+              e.stopPropagation();
+              onCloseTab(tab.sessionId);
+            }}
+            aria-label={`Close tab ${tab.video.title}`}
+            class="p-1 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <X class="w-3.5 h-3.5" />
+          </button>
+        </div>
 
         <!-- Mini Progress Bar -->
         {#if pct > 0}

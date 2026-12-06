@@ -219,6 +219,18 @@
     }
   }
 
+  function reloadPlayer() {
+    embedError = false;
+    if (isDirect && videoEl) {
+      const pos = videoEl.currentTime;
+      hasAppliedInitialResume = false;
+      if (pos > 2) savedPosition = pos;
+      videoEl.load();
+    } else {
+      iframeKey += 1;
+    }
+  }
+
   $effect(() => {
     if (!isActiveTab && videoEl && !videoEl.paused) {
       videoEl.pause();
@@ -260,6 +272,16 @@
       </a>
 
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick={reloadPlayer}
+          title="Reload video player"
+          aria-label="Reload video"
+          class="p-2.5 rounded-xl border bg-surface text-slate-300 border-white/10 hover:text-white hover:bg-white/10 transition-all"
+        >
+          <RefreshCw class="w-4 h-4" />
+        </button>
+
         <button
           type="button"
           onclick={() => (cinemaLights = !cinemaLights)}

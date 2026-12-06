@@ -12,6 +12,7 @@
 
   let relatedByVideo = $state<Record<number, VideoRecord[]>>({});
   let visitedSessionIds = $state<Record<string, boolean>>({});
+  let reloadNonceBySession = $state<Record<string, number>>({});
   let loading = $state(true);
   let errorMsg = $state('');
   let restoredOnBoot = $state(false);
@@ -109,6 +110,15 @@
     }
   }
 
+  function handleReloadTab(sessionId: string) {
+    reloadNonceBySession = {
+      ...reloadNonceBySession,
+      [sessionId]: (reloadNonceBySession[sessionId] || 0) + 1
+    };
+    visitedSessionIds = { ...visitedSessionIds, [sessionId]: true };
+    toastStore.show('Reloading video...', 'info');
+  }
+
   async function handleReopenClosed() {
     const reopened = await playbackTabsStore.reopenLastClosed();
     if (reopened) {
@@ -133,6 +143,7 @@
       recentlyAddedSessionId={$playbackTabsStore.recentlyAddedSessionId}
       onSelectTab={handleSelectTab}
       onCloseTab={handleCloseTab}
+      onReloadTab={handleReloadTab}
       onReopenClosed={handleReopenClosed}
       onHide={() => (showTabList = false)}
     />
@@ -164,14 +175,16 @@
         {@const isActive = tab.sessionId === $playbackTabsStore.activeSessionId}
         {#if visitedSessionIds[tab.sessionId] || isActive}
           <div class={isActive ? 'block' : 'hidden'}>
-            <VideoPlayer
-              video={tab.video}
-              related={relatedByVideo[tab.videoId] || []}
-              sessionId={tab.sessionId}
-              isActiveTab={isActive}
-              initialSessionTime={tab.currentTime}
-              restoredPaused={restoredOnBoot}
-            />
+            {#key reloadNonceBySession[tab.sessionId] || 0}
+              <VideoPlayer
+                video={tab.video}
+                related={relatedByVideo[tab.videoId] || []}
+                sessionId={tab.sessionId}
+                isActiveTab={isActive}
+                initialSessionTime={tab.currentTime}
+                restoredPaused={restoredOnBoot}
+              />
+            {/key}
           </div>
         {/if}
       {/each}

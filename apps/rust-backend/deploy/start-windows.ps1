@@ -1,6 +1,6 @@
 # Windows Server production runner with automatic restart & logging
 param(
-    [int]$Port = 3001,
+    [int]$Port = 3000,
     [string]$DatabasePath = "",
     [string]$LogDir = "$PSScriptRoot\logs"
 )
@@ -17,7 +17,8 @@ $env:HOST = "127.0.0.1"
 $env:PORT = "$Port"
 if ($DatabasePath -ne "") {
     $env:DATABASE_PATH = $DatabasePath
-} else {
+}
+else {
     $rootEnv = Resolve-Path "$PSScriptRoot\..\..\..\.env" -ErrorAction SilentlyContinue
     if ($rootEnv) {
         $match = Select-String -Path $rootEnv -Pattern '^DATABASE_PATH=(.+)$' | Select-Object -First 1
