@@ -165,7 +165,8 @@
     "file": "chunks/storage.js",
     "name": "storage",
     "imports": [
-      "_index2.js"
+      "_index2.js",
+      "_client.js"
     ]
   },
   "_utils.js": {
@@ -199,7 +200,7 @@
       "_search.js"
     ],
     "css": [
-      "_app/immutable/assets/_layout.qQEU0ot0.css"
+      "_app/immutable/assets/_layout.BV4GvigU.css"
     ]
   },
   "src/routes/+page.svelte": {
@@ -219,9 +220,12 @@
     "isEntry": true,
     "imports": [
       "_index.js",
+      "_client.js",
       "_storage.js",
       "_VideoCard.js",
+      "_Icon.js",
       "_heart.js",
+      "_search.js",
       "_layout-grid.js"
     ]
   },

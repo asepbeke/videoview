@@ -23,6 +23,7 @@ export interface VideoRecord {
   sourcePage?: string;
   pageNumber?: number;
   createdAt: string;
+  favoritedAt?: string;
   playback?: PlaybackInfo;
 }
 

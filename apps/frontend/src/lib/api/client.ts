@@ -35,5 +35,26 @@ export const api = {
     if (params.source) sp.set('source', params.source);
     if (params.sort) sp.set('sort', params.sort);
     return fetchApi<VideoRecord[]>(`/api/videos?${sp.toString()}`);
-  }
+  },
+  getFavorites: (params: { page?: number; limit?: number; search?: string; sort?: string } = {}) => {
+    const sp = new URLSearchParams();
+    if (params.page) sp.set('page', String(params.page));
+    if (params.limit) sp.set('limit', String(params.limit));
+    if (params.search) sp.set('search', params.search);
+    if (params.sort) sp.set('sort', params.sort);
+    const qs = sp.toString();
+    return fetchApi<VideoRecord[]>(`/api/favorites${qs ? `?${qs}` : ''}`);
+  },
+  getFavoriteStatus: (videoId: number | string) =>
+    fetchApi<{ videoId: number; isFavorite: boolean; createdAt?: string }>(`/api/favorites/${videoId}`),
+  addFavorite: (videoId: number | string) =>
+    fetchApi<{ videoId: number; isFavorite: boolean; createdAt: string; video: VideoRecord }>(
+      `/api/favorites/${videoId}`,
+      { method: 'POST' }
+    ),
+  removeFavorite: (videoId: number | string) =>
+    fetchApi<{ videoId: number; isFavorite: boolean }>(`/api/favorites/${videoId}`, {
+      method: 'DELETE'
+    }),
+  clearFavorites: () => fetchApi<void>('/api/favorites', { method: 'DELETE' })
 };

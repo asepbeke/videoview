@@ -4,7 +4,7 @@
   import Sidebar from '$lib/components/Sidebar.svelte';
   import TopBar from '$lib/components/TopBar.svelte';
   import MobileBottomNav from '$lib/components/MobileBottomNav.svelte';
-  import { favoritesStore, historyStore } from '$lib/stores/storage';
+  import { favoritesStore, historyStore, toastStore } from '$lib/stores/storage';
 
   let { children }: { children: Snippet } = $props();
 
@@ -30,4 +30,21 @@
 
   <!-- Mobile Fixed Bottom Tab Bar -->
   <MobileBottomNav />
+
+  <!-- Favorite Feedback Toast -->
+  {#if $toastStore}
+    <div
+      role="status"
+      aria-live="polite"
+      class={`fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg backdrop-blur-md border transition-all ${
+        $toastStore.kind === 'error'
+          ? 'bg-rose-950/90 text-rose-200 border-rose-500/40'
+          : $toastStore.kind === 'info'
+          ? 'bg-slate-900/95 text-slate-200 border-white/15'
+          : 'bg-indigo-950/95 text-indigo-100 border-indigo-400/40'
+      }`}
+    >
+      {$toastStore.text}
+    </div>
+  {/if}
 </div>
