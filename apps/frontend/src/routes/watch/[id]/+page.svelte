@@ -15,7 +15,7 @@
   let reloadNonceBySession = $state<Record<string, number>>({});
   let loading = $state(true);
   let errorMsg = $state('');
-  let restoredOnBoot = $state(false);
+  let restoredSessionIds = $state<Record<string, boolean>>({});
   let showTabList = $state(true);
 
   onMount(() => {
@@ -24,7 +24,11 @@
     }
 
     playbackTabsStore.restore().then(() => {
-      restoredOnBoot = true;
+      const restoredMap: Record<string, boolean> = {};
+      for (const t of $playbackTabsStore.tabs) {
+        restoredMap[t.sessionId] = true;
+      }
+      restoredSessionIds = restoredMap;
       const active = $playbackTabsStore.activeSessionId;
       if (active) {
         visitedSessionIds = { ...visitedSessionIds, [active]: true };
@@ -94,6 +98,11 @@
 
   function handleSelectTab(tab: PlaybackSessionItem) {
     visitedSessionIds = { ...visitedSessionIds, [tab.sessionId]: true };
+    if (restoredSessionIds[tab.sessionId]) {
+      const next = { ...restoredSessionIds };
+      delete next[tab.sessionId];
+      restoredSessionIds = next;
+    }
     playbackTabsStore.switchTab(tab.sessionId);
     if (String(tab.videoId) !== $page.params.id) {
       goto(`/watch/${tab.videoId}`, { replaceState: true, noScroll: true });
@@ -117,6 +126,11 @@
     };
     visitedSessionIds = { ...visitedSessionIds, [sessionId]: true };
     toastStore.show('Reloading video...', 'info');
+  }
+
+  function handleToggleTabStatus(tab: PlaybackSessionItem) {
+    const nextStatus = tab.status === 'playing' ? 'paused' : 'playing';
+    playbackTabsStore.updateTabProgress(tab.sessionId, tab.currentTime, tab.duration, nextStatus, false);
   }
 
   async function handleReopenClosed() {
@@ -144,6 +158,7 @@
       onSelectTab={handleSelectTab}
       onCloseTab={handleCloseTab}
       onReloadTab={handleReloadTab}
+      onToggleTabStatus={handleToggleTabStatus}
       onReopenClosed={handleReopenClosed}
       onHide={() => (showTabList = false)}
     />
@@ -156,9 +171,9 @@
         <button
           type="button"
           onclick={() => (showTabList = true)}
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111923] hover:bg-[#172030] border border-white/10 text-xs font-semibold text-slate-200 transition-all"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-pill text-xs font-semibold text-slate-200 transition-all"
         >
-          <PanelLeftOpen class="w-4 h-4 text-indigo-400" />
+          <PanelLeftOpen class="w-4 h-4 text-violet-400" />
           <span>Show Video Tabs ({$playbackTabsStore.tabs.length})</span>
         </button>
       </div>
@@ -166,9 +181,9 @@
 
     {#if loading && $playbackTabsStore.tabs.length === 0}
       <div class="max-w-6xl mx-auto py-4 animate-pulse">
-        <div class="aspect-video bg-[#111923] rounded-2xl w-full mb-6 border border-white/[0.06]"></div>
-        <div class="h-8 bg-[#111923] rounded w-2/3 mb-4"></div>
-        <div class="h-4 bg-[#111923] rounded w-1/3"></div>
+        <div class="aspect-video glass-panel rounded-[28px] w-full mb-6"></div>
+        <div class="h-8 glass-panel rounded-full w-2/3 mb-4"></div>
+        <div class="h-4 glass-panel rounded-full w-1/3"></div>
       </div>
     {:else if $playbackTabsStore.tabs.length > 0}
       {#each $playbackTabsStore.tabs as tab (tab.sessionId)}
@@ -182,26 +197,26 @@
                 sessionId={tab.sessionId}
                 isActiveTab={isActive}
                 initialSessionTime={tab.currentTime}
-                restoredPaused={restoredOnBoot}
+                restoredPaused={Boolean(restoredSessionIds[tab.sessionId])}
               />
             {/key}
           </div>
         {/if}
       {/each}
     {:else if errorMsg}
-      <div class="max-w-md mx-auto my-24 p-8 glass-panel rounded-2xl text-center">
+      <div class="max-w-md mx-auto my-24 p-8 glass-panel rounded-[32px] text-center">
         <AlertCircle class="w-12 h-12 text-rose-400 mx-auto mb-3" />
         <h2 class="text-xl font-bold text-white mb-2">Video Unavailable</h2>
         <p class="text-sm text-slate-400 mb-6">{errorMsg}</p>
         <a
           href="/library"
-          class="inline-block px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all shadow-accent-glow"
+          class="inline-block px-6 py-2.5 rounded-full glass-pill-primary text-white text-sm font-semibold transition-all"
         >
           Return to Gallery
         </a>
       </div>
     {:else}
-      <div class="max-w-lg mx-auto my-20 p-10 glass-panel rounded-2xl text-center">
+      <div class="max-w-lg mx-auto my-20 p-10 glass-panel rounded-[32px] text-center">
         <PlayCircle class="w-12 h-12 text-slate-500 mx-auto mb-3" />
         <h2 class="text-xl font-bold text-white mb-2">All Video Tabs Closed</h2>
         <p class="text-sm text-slate-400 mb-6">
@@ -212,7 +227,7 @@
             <button
               type="button"
               onclick={handleReopenClosed}
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-sm font-medium transition-all"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass-pill text-slate-200 text-sm font-medium transition-all"
             >
               <RotateCcw class="w-4 h-4" />
               <span>Reopen Last Tab</span>
@@ -220,7 +235,7 @@
           {/if}
           <a
             href="/library"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all shadow-accent-glow"
+            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glass-pill-primary text-white text-sm font-semibold transition-all"
           >
             <LayoutGrid class="w-4 h-4" />
             <span>Browse Gallery</span>

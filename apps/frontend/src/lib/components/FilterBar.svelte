@@ -42,7 +42,7 @@
         bind:value={search}
         placeholder="Filter by title, keyword, or curator..."
         aria-label="Filter library videos"
-        class="w-full bg-surface border border-white/10 rounded-xl pl-9 pr-9 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/25 transition-all"
+        class="w-full glass-input rounded-full pl-9 pr-9 py-2.5 text-sm text-white placeholder-slate-500 transition-all"
       />
       {#if search}
         <button
@@ -58,14 +58,14 @@
 
     <div class="flex flex-wrap items-center gap-2.5 shrink-0">
       <!-- Layout Orientation Switcher -->
-      <div class="flex items-center bg-surface border border-white/10 rounded-xl p-1 gap-1" role="group" aria-label="Gallery layout">
+      <div class="flex items-center glass-panel rounded-full p-1 gap-1" role="group" aria-label="Gallery layout">
         <button
           type="button"
           onclick={() => (viewMode = 'portrait')}
           aria-pressed={viewMode === 'portrait'}
-          class={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          class={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
             viewMode === 'portrait'
-              ? 'bg-indigo-600 text-white font-semibold'
+              ? 'glass-pill-primary text-white font-semibold'
               : 'text-slate-400 hover:text-white'
           }`}
         >
@@ -76,9 +76,9 @@
           type="button"
           onclick={() => (viewMode = 'landscape')}
           aria-pressed={viewMode === 'landscape'}
-          class={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          class={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
             viewMode === 'landscape'
-              ? 'bg-indigo-600 text-white font-semibold'
+              ? 'glass-pill-primary text-white font-semibold'
               : 'text-slate-400 hover:text-white'
           }`}
         >
@@ -87,24 +87,24 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2 bg-surface border border-white/10 rounded-xl px-3 py-2">
-        <ArrowUpDown class="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+      <div class="flex items-center gap-2 glass-pill rounded-full px-3.5 py-2">
+        <ArrowUpDown class="w-3.5 h-3.5 text-violet-400 shrink-0" />
         <select
           bind:value={sort}
           aria-label="Sort videos"
           class="bg-transparent text-xs sm:text-sm text-slate-200 focus:outline-none cursor-pointer"
         >
-          <option value="page_desc" class="bg-slate-900 text-white">Page (Highest First)</option>
-          <option value="page_asc" class="bg-slate-900 text-white">Page (Lowest First)</option>
-          <option value="newest" class="bg-slate-900 text-white">Newest First</option>
-          <option value="oldest" class="bg-slate-900 text-white">Oldest First</option>
-          <option value="title_asc" class="bg-slate-900 text-white">Title (A - Z)</option>
-          <option value="title_desc" class="bg-slate-900 text-white">Title (Z - A)</option>
+          <option value="page_desc" class="bg-[#241b4e] text-white">Page (Highest First)</option>
+          <option value="page_asc" class="bg-[#241b4e] text-white">Page (Lowest First)</option>
+          <option value="newest" class="bg-[#241b4e] text-white">Newest First</option>
+          <option value="oldest" class="bg-[#241b4e] text-white">Oldest First</option>
+          <option value="title_asc" class="bg-[#241b4e] text-white">Title (A - Z)</option>
+          <option value="title_desc" class="bg-[#241b4e] text-white">Title (Z - A)</option>
         </select>
       </div>
 
-      <div class="px-3 py-2 rounded-xl bg-surface border border-white/10 text-xs font-mono text-slate-400">
-        <span class="text-indigo-400 font-bold">{totalResults.toLocaleString()}</span> videos
+      <div class="px-3.5 py-2 rounded-full glass-pill text-xs font-mono text-slate-400">
+        <span class="text-sky-400 font-bold">{totalResults.toLocaleString()}</span> videos
       </div>
     </div>
   </div>
@@ -115,10 +115,10 @@
       type="button"
       onclick={() => (selectedSource = '')}
       aria-pressed={selectedSource === ''}
-      class={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+      class={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
         selectedSource === ''
-          ? 'bg-indigo-600 text-white font-semibold'
-          : 'bg-surface text-slate-400 border border-white/[0.06] hover:text-white hover:bg-white/5'
+          ? 'glass-pill-primary text-white font-semibold'
+          : 'glass-pill text-slate-400 hover:text-white'
       }`}
     >
       <Layers class="w-3.5 h-3.5" />
@@ -131,10 +131,10 @@
         type="button"
         onclick={() => (selectedSource = isSelected ? '' : s.source)}
         aria-pressed={isSelected}
-        class={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+        class={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
           isSelected
-            ? 'bg-indigo-600 text-white font-semibold'
-            : 'bg-surface text-slate-400 border border-white/[0.06] hover:text-white hover:bg-white/5'
+            ? 'glass-pill-primary text-white font-semibold'
+            : 'glass-pill text-slate-400 hover:text-white'
         }`}
       >
         <span>{s.source}</span>
@@ -148,7 +148,7 @@
       <button
         type="button"
         onclick={onReset}
-        class="px-3 py-1.5 rounded-lg text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 flex items-center gap-1 ml-auto shrink-0 transition-colors"
+        class="px-3.5 py-1.5 rounded-full text-xs text-rose-400 hover:text-rose-300 glass-pill border-rose-500/20 hover:bg-rose-500/15 flex items-center gap-1 ml-auto shrink-0 transition-all"
       >
         <X class="w-3.5 h-3.5" />
         <span>Reset</span>

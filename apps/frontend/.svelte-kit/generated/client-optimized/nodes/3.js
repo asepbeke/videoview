@@ -1,1 +1,1 @@
-export { default as component } from "../../../../src/routes/favorites/+page.svelte";
+export { default as component } from "../../../../src/routes/adblock/+page.svelte";

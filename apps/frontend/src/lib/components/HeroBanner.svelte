@@ -40,7 +40,7 @@
 </script>
 
 {#if currentVideo}
-  <div class="relative w-full rounded-2xl overflow-hidden glass-panel border border-white/10 mb-8 sm:mb-12 shadow-2xl">
+  <div class="relative w-full rounded-[32px] overflow-hidden glass-panel mb-8 sm:mb-12 shadow-2xl">
     <div class="relative aspect-[21/9] sm:aspect-[2.4/1] w-full min-h-[360px] sm:min-h-[440px] max-h-[560px]">
       <img
         src={currentVideo.thumbnailUrl}
@@ -53,10 +53,10 @@
 
       <div class="absolute inset-0 p-6 sm:p-10 lg:p-12 flex flex-col justify-end max-w-3xl z-10">
         <div class="flex flex-wrap items-center gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider uppercase bg-indigo-600 text-white shadow-glow flex items-center gap-1.5">
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase glass-pill-primary text-white flex items-center gap-1.5">
             <Sparkles class="w-3 h-3" /> Featured Spotlight
           </span>
-          <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase border backdrop-blur-md bg-white/5 border-white/10 text-indigo-300">
+          <span class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase glass-pill text-sky-300">
             {currentVideo.provider}
           </span>
         </div>
@@ -71,7 +71,7 @@
             <span>{currentVideo.username || 'Curator'}</span>
           </div>
           <span>•</span>
-          <span class="text-xs px-2 py-0.5 rounded bg-white/10 font-mono text-slate-300">
+          <span class="text-xs px-2.5 py-0.5 rounded-full glass-pill font-mono text-slate-300">
             ID #{currentVideo.id}
           </span>
         </div>
@@ -80,7 +80,7 @@
           <a
             href={`/watch/${currentVideo.id}`}
             target="nexify_player"
-            class="flex items-center gap-2.5 px-6 py-3 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-slate-200 transition-all shadow-glow hover:scale-[1.02] active:scale-[0.98]"
+            class="flex items-center gap-2.5 px-6 py-3 rounded-full glass-pill-primary text-white font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <Play class="w-4 h-4 fill-current ml-0.5" />
             <span>Watch Now</span>
@@ -88,8 +88,8 @@
 
           <button
             onclick={toggleFav}
-            class={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium border backdrop-blur-md transition-all ${
-              isFav ? 'bg-indigo-600 text-white border-indigo-500 shadow-glow' : 'bg-white/10 text-white border-white/10 hover:bg-white/20'
+            class={`flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium transition-all ${
+              isFav ? 'glass-pill-primary text-white' : 'glass-pill text-white'
             }`}
           >
             <Bookmark class={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />

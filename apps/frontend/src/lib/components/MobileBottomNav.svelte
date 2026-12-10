@@ -17,7 +17,7 @@
 
 <nav
   aria-label="Mobile Navigation"
-  class="md:hidden fixed bottom-0 inset-x-0 z-50 glass-nav pb-[env(safe-area-inset-bottom)]"
+  class="md:hidden fixed bottom-3 inset-x-3 z-50 glass-nav rounded-[28px] pb-[env(safe-area-inset-bottom)]"
 >
   <div class="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
     {#each tabs as tab}
@@ -26,9 +26,9 @@
       <a
         href={tab.href}
         aria-current={isActive ? 'page' : undefined}
-        class={`relative flex flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+        class={`relative flex flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
           isActive
-            ? 'text-indigo-400 font-semibold'
+            ? 'text-violet-300 font-semibold'
             : 'text-slate-400 hover:text-slate-200'
         }`}
       >
@@ -46,7 +46,7 @@
         </div>
         <span>{tab.label}</span>
         {#if isActive}
-          <span class="absolute top-0 w-8 h-0.5 rounded-full bg-indigo-400"></span>
+          <span class="absolute top-0 w-8 h-0.5 rounded-full bg-gradient-to-r from-violet-400 to-sky-400"></span>
         {/if}
       </a>
     {/each}

@@ -42,7 +42,7 @@
         onclick={() => onPageChange(1)}
         disabled={currentPage === 1}
         aria-label="First page"
-        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-surface border border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full glass-pill text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
       >
         <ChevronsLeft class="w-4 h-4" />
       </button>
@@ -52,7 +52,7 @@
         onclick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label="Previous page"
-        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-surface border border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full glass-pill text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
       >
         <ChevronLeft class="w-4 h-4" />
       </button>
@@ -62,7 +62,7 @@
           type="button"
           onclick={() => onPageChange(1)}
           aria-label="Page 1"
-          class="w-9 h-9 rounded-lg bg-surface border border-white/[0.08] text-xs font-mono text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+          class="w-9 h-9 rounded-full glass-pill text-xs font-mono text-slate-400 hover:text-white transition-all"
         >
           1
         </button>
@@ -77,10 +77,10 @@
           onclick={() => onPageChange(p)}
           aria-label={`Page ${p}`}
           aria-current={p === currentPage ? 'page' : undefined}
-          class={`w-9 h-9 rounded-lg text-xs font-mono font-semibold transition-all ${
+          class={`w-9 h-9 rounded-full text-xs font-mono font-semibold transition-all ${
             p === currentPage
-              ? 'bg-indigo-600 text-white font-bold shadow-accent-glow'
-              : 'bg-surface border border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/5'
+              ? 'glass-pill-primary text-white font-bold'
+              : 'glass-pill text-slate-400 hover:text-white'
           }`}
         >
           {p}
@@ -95,7 +95,7 @@
           type="button"
           onclick={() => onPageChange(totalPages)}
           aria-label={`Page ${totalPages}`}
-          class="w-9 h-9 rounded-lg bg-surface border border-white/[0.08] text-xs font-mono text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+          class="w-9 h-9 rounded-full glass-pill text-xs font-mono text-slate-400 hover:text-white transition-all"
         >
           {totalPages}
         </button>
@@ -106,7 +106,7 @@
         onclick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label="Next page"
-        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-surface border border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full glass-pill text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
       >
         <ChevronRight class="w-4 h-4" />
       </button>
@@ -116,7 +116,7 @@
         onclick={() => onPageChange(totalPages)}
         disabled={currentPage === totalPages}
         aria-label="Last page"
-        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-surface border border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+        class="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full glass-pill text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
       >
         <ChevronsRight class="w-4 h-4" />
       </button>
@@ -137,12 +137,12 @@
         max={totalPages}
         bind:value={jumpInput}
         placeholder={String(currentPage)}
-        class="w-16 bg-surface border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/30 transition-all"
+        class="w-16 glass-input rounded-full px-3 py-1.5 text-xs font-mono text-white placeholder-slate-500 transition-all"
       />
       <button
         type="submit"
         aria-label="Jump to page"
-        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface border border-white/10 hover:bg-indigo-600 hover:text-white hover:border-indigo-500 text-xs font-semibold text-slate-200 transition-all"
+        class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full glass-pill hover:bg-violet-500/20 hover:text-white hover:border-violet-400/40 text-xs font-semibold text-slate-200 transition-all"
       >
         <span>Go</span>
         <CornerDownLeft class="w-3 h-3" />

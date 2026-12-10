@@ -16,18 +16,22 @@ export const nodes = [
 	() => import('./nodes/4'),
 	() => import('./nodes/5'),
 	() => import('./nodes/6'),
-	() => import('./nodes/7')
+	() => import('./nodes/7'),
+	() => import('./nodes/8'),
+	() => import('./nodes/9')
 ];
 
 export const server_loads = [];
 
 export const dictionary = {
 		"/": [2],
-		"/favorites": [3],
-		"/history": [4],
-		"/library": [5],
-		"/stats": [6],
-		"/watch/[id]": [7]
+		"/adblock": [3],
+		"/continue-watching": [4],
+		"/favorites": [5],
+		"/history": [6],
+		"/library": [7],
+		"/stats": [8],
+		"/watch/[id]": [9]
 	};
 
 export const hooks = {

@@ -112,7 +112,7 @@ function createPlaybackTabsStore() {
         videoId: video.id,
         currentTime: initialTime,
         duration: 0,
-        status: 'paused',
+        status: 'playing',
         isActive: true,
         isClosed: false,
         lastWatchedAt: now,
@@ -121,10 +121,15 @@ function createPlaybackTabsStore() {
         video
       };
 
+      const prevActiveIds = current.tabs
+        .filter((t) => t.sessionId !== sessionId && t.isActive)
+        .map((t) => t.sessionId);
+
       store.update((s) => {
-        const updatedTabs = s.tabs.map((t) =>
-          t.sessionId === prevActiveId ? { ...t, isActive: false, status: 'paused' as WatchStatus } : t
-        );
+        const updatedTabs = s.tabs.map((t) => ({
+          ...t,
+          isActive: false
+        }));
         const next: PlaybackTabsState = {
           ...s,
           tabs: [...updatedTabs, newTab],
@@ -141,8 +146,8 @@ function createPlaybackTabsStore() {
         );
       }, 1800);
 
-      if (prevActiveId) {
-        api.updatePlaybackSession(prevActiveId, { status: 'paused', isActive: false }).catch(() => {});
+      for (const id of prevActiveIds) {
+        api.updatePlaybackSession(id, { isActive: false }).catch(() => {});
       }
       api
         .createPlaybackSession({
@@ -150,7 +155,7 @@ function createPlaybackTabsStore() {
           videoId: video.id,
           currentTime: initialTime,
           duration: 0,
-          status: 'paused',
+          status: 'playing',
           isActive: true
         })
         .catch(() => {});
@@ -161,28 +166,25 @@ function createPlaybackTabsStore() {
     switchTab: async (sessionId: string) => {
       const current = get(store);
       if (current.activeSessionId === sessionId) return;
-      const prevActiveId = current.activeSessionId;
+      const prevActiveIds = current.tabs
+        .filter((t) => t.sessionId !== sessionId && t.isActive)
+        .map((t) => t.sessionId);
 
       store.update((s) => {
         const next: PlaybackTabsState = {
           ...s,
-          tabs: s.tabs.map((t) => {
-            if (t.sessionId === prevActiveId) {
-              return { ...t, isActive: false, status: 'paused' as WatchStatus };
-            }
-            if (t.sessionId === sessionId) {
-              return { ...t, isActive: true };
-            }
-            return t;
-          }),
+          tabs: s.tabs.map((t) => ({
+            ...t,
+            isActive: t.sessionId === sessionId
+          })),
           activeSessionId: sessionId
         };
         writeLocalState(next);
         return next;
       });
 
-      if (prevActiveId) {
-        api.updatePlaybackSession(prevActiveId, { status: 'paused', isActive: false }).catch(() => {});
+      for (const id of prevActiveIds) {
+        api.updatePlaybackSession(id, { isActive: false }).catch(() => {});
       }
       api.updatePlaybackSession(sessionId, { isActive: true }).catch(() => {});
     },

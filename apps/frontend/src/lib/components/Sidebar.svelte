@@ -19,12 +19,12 @@
   ];
 </script>
 
-<aside class="w-64 bg-sidebar border-r border-white/[0.06] flex flex-col justify-between shrink-0 select-none min-h-screen p-6">
+<aside class="w-64 m-4 mr-0 rounded-[32px] glass-sidebar flex flex-col justify-between shrink-0 select-none min-h-[calc(100vh-2rem)] p-6">
   <div>
     <!-- Brand Logo: Nexify -->
     <a
       href="/"
-      class="flex items-center gap-3 mb-10 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-xl"
+      class="flex items-center gap-3 mb-10 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-full"
     >
       <div class="relative w-8 h-8 flex items-center justify-center">
         <svg viewBox="0 0 32 32" fill="none" class="w-8 h-8 drop-shadow-[0_0_12px_rgba(99,102,241,0.55)]">
@@ -39,7 +39,7 @@
 
     <!-- Main Navigation -->
     <div class="mb-8">
-      <p class="px-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <p class="px-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-white/60">
         Discover
       </p>
       <nav class="space-y-1.5" aria-label="Main Navigation">
@@ -54,14 +54,14 @@
           <a
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
-            class={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+            class={`flex items-center justify-between px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
               isActive
-                ? 'bg-indigo-500/15 text-indigo-300 font-semibold border border-indigo-500/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)]'
-                : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
+                ? 'glass-pill-primary text-white font-semibold'
+                : 'text-white/90 hover:text-white hover:bg-white/15 border border-transparent'
             }`}
           >
             <span class="flex items-center gap-3.5">
-              <Icon class={`w-4 h-4 ${isActive ? 'text-indigo-400' : 'text-slate-400'}`} />
+              <Icon class={`w-4 h-4 ${isActive ? 'text-white' : 'text-white/85'}`} />
               <span>{item.label}</span>
             </span>
             {#if item.label === 'Favorites' && $favoritesStore.length > 0}
@@ -80,7 +80,7 @@
 
     <!-- Library Collection -->
     <div>
-      <p class="px-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <p class="px-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-white/60">
         Library
       </p>
       <nav class="space-y-1.5" aria-label="Library Navigation">
@@ -93,14 +93,14 @@
           <a
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
-            class={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+            class={`flex items-center justify-between px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
               isActive
-                ? 'bg-indigo-500/15 text-indigo-300 font-semibold border border-indigo-500/30'
-                : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
+                ? 'glass-pill-primary text-white font-semibold'
+                : 'text-white/90 hover:text-white hover:bg-white/15 border border-transparent'
             }`}
           >
             <span class="flex items-center gap-3.5">
-              <Icon class={`w-4 h-4 ${isActive ? 'text-indigo-400' : 'text-slate-400'}`} />
+              <Icon class={`w-4 h-4 ${isActive ? 'text-white' : 'text-white/85'}`} />
               <span>{item.label}</span>
             </span>
             {#if item.label === 'Watch History' && $historyStore.length > 0}
@@ -119,26 +119,26 @@
     <a
       href="/adblock"
       aria-current={currentPath.startsWith('/adblock') ? 'page' : undefined}
-      class={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+      class={`flex items-center gap-3.5 px-4 py-2.5 rounded-full text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
         currentPath.startsWith('/adblock')
-          ? 'bg-indigo-500/15 text-indigo-300 font-semibold border border-indigo-500/30'
-          : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
+          ? 'glass-pill-primary text-white font-semibold'
+          : 'text-white/90 hover:text-white hover:bg-white/15 border border-transparent'
       }`}
     >
-      <Shield class={`w-4 h-4 ${currentPath.startsWith('/adblock') ? 'text-indigo-400' : 'text-slate-400'}`} />
+      <Shield class={`w-4 h-4 ${currentPath.startsWith('/adblock') ? 'text-white' : 'text-white/85'}`} />
       <span>Adblock Rules</span>
     </a>
 
     <a
       href="/stats"
       aria-current={currentPath.startsWith('/stats') ? 'page' : undefined}
-      class={`flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+      class={`flex items-center gap-3.5 px-4 py-2.5 rounded-full text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
         currentPath.startsWith('/stats')
-          ? 'bg-indigo-500/15 text-indigo-300 font-semibold border border-indigo-500/30'
-          : 'text-slate-400 hover:text-slate-100 hover:bg-white/5 border border-transparent'
+          ? 'glass-pill-primary text-white font-semibold'
+          : 'text-white/90 hover:text-white hover:bg-white/15 border border-transparent'
       }`}
     >
-      <BarChart2 class={`w-4 h-4 ${currentPath.startsWith('/stats') ? 'text-indigo-400' : 'text-slate-400'}`} />
+      <BarChart2 class={`w-4 h-4 ${currentPath.startsWith('/stats') ? 'text-white' : 'text-white/85'}`} />
       <span>Analytics</span>
     </a>
   </div>

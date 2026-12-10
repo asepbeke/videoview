@@ -25,7 +25,7 @@
       
       <!-- Brand Logo -->
       <a href="/" class="flex items-center gap-3 group select-none shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-glow group-hover:scale-105 transition-transform duration-200">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-600 via-indigo-500 to-sky-400 flex items-center justify-center shadow-glow group-hover:scale-105 transition-transform duration-200">
           <Film class="w-5 h-5 text-white" />
         </div>
         <div class="flex flex-col">
@@ -40,33 +40,33 @@
 
       <!-- Desktop Navigation Links -->
       <div class="hidden md:flex items-center gap-1">
-        <a href="/" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+        <a href="/" class="flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
           <Compass class="w-4 h-4" />
           <span>Discover</span>
         </a>
-        <a href="/library" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+        <a href="/library" class="flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
           <Film class="w-4 h-4" />
           <span>Library</span>
         </a>
-        <a href="/favorites" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+        <a href="/favorites" class="flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
           <Bookmark class="w-4 h-4" />
           <span>Favorites</span>
           {#if $favoritesStore.length > 0}
-            <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300 font-mono">
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-violet-500/20 text-violet-300 font-mono">
               {$favoritesStore.length}
             </span>
           {/if}
         </a>
-        <a href="/history" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+        <a href="/history" class="flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
           <History class="w-4 h-4" />
           <span>History</span>
           {#if $historyStore.length > 0}
-            <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300 font-mono">
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-violet-500/20 text-violet-300 font-mono">
               {$historyStore.length}
             </span>
           {/if}
         </a>
-        <a href="/stats" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+        <a href="/stats" class="flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
           <BarChart2 class="w-4 h-4" />
           <span>Analytics</span>
         </a>
@@ -79,7 +79,7 @@
           type="text"
           bind:value={searchTerm}
           placeholder="Search 11,000+ videos..."
-          class="w-full bg-slate-900/80 border border-white/10 rounded-full pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all"
+          class="w-full glass-input rounded-full pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-500 transition-all"
         />
       </form>
 
@@ -87,7 +87,7 @@
       <div class="flex md:hidden">
         <button
           onclick={() => mobileMenuOpen = !mobileMenuOpen}
-          class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5"
+          class="p-2 rounded-full glass-pill text-slate-400 hover:text-white"
           aria-label="Toggle Menu"
         >
           {#if mobileMenuOpen}
@@ -103,48 +103,48 @@
 
   <!-- Mobile Drawer -->
   {#if mobileMenuOpen}
-    <div class="md:hidden glass-panel border-t border-white/10 px-4 pt-3 pb-5 space-y-3">
+    <div class="md:hidden glass-panel rounded-[28px] m-3 px-4 pt-3 pb-5 space-y-3">
       <form onsubmit={handleSearch} class="relative w-full">
         <Search class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
         <input
           type="text"
           bind:value={searchTerm}
           placeholder="Search 11,000+ videos..."
-          class="w-full bg-slate-900 border border-white/10 rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+          class="w-full glass-input rounded-full pl-9 pr-4 py-2 text-sm text-white placeholder-slate-500"
         />
       </form>
       <div class="flex flex-col gap-1">
-        <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">
+        <a href="/" class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium text-slate-300 hover:bg-white/10">
           <Compass class="w-4 h-4" />
           <span>Discover</span>
         </a>
-        <a href="/library" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">
+        <a href="/library" class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium text-slate-300 hover:bg-white/10">
           <Film class="w-4 h-4" />
           <span>Library</span>
         </a>
-        <a href="/favorites" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">
+        <a href="/favorites" class="flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm font-medium text-slate-300 hover:bg-white/10">
           <div class="flex items-center gap-3">
             <Bookmark class="w-4 h-4" />
             <span>Favorites</span>
           </div>
           {#if $favoritesStore.length > 0}
-            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-mono">
               {$favoritesStore.length}
             </span>
           {/if}
         </a>
-        <a href="/history" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">
+        <a href="/history" class="flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm font-medium text-slate-300 hover:bg-white/10">
           <div class="flex items-center gap-3">
             <History class="w-4 h-4" />
             <span>History</span>
           </div>
           {#if $historyStore.length > 0}
-            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-mono">
+            <span class="text-xs px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-mono">
               {$historyStore.length}
             </span>
           {/if}
         </a>
-        <a href="/stats" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5">
+        <a href="/stats" class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium text-slate-300 hover:bg-white/10">
           <BarChart2 class="w-4 h-4" />
           <span>Analytics</span>
         </a>

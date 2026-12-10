@@ -90,16 +90,16 @@
   {#if loading}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {#each Array(4) as _}
-        <div class="aspect-video rounded-2xl bg-[#111923] animate-pulse border border-white/[0.06]"></div>
+        <div class="aspect-video rounded-[28px] glass-card animate-pulse"></div>
       {/each}
     </div>
   {:else if items.length > 0}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {#each items as item (item.videoId)}
         {@const pct = Math.min(100, Math.max(0, item.progress || 0))}
-        <article class="group flex flex-col bg-[#111923] rounded-2xl overflow-hidden border border-white/[0.08] hover:border-indigo-400/50 transition-all shadow-sm">
+        <article class="group flex flex-col glass-card rounded-[28px] overflow-hidden">
           <!-- Thumbnail + Progress Bar -->
-          <a href={`/watch/${item.videoId}`} target="nexify_player" class="relative aspect-video bg-[#0d141f] overflow-hidden block">
+          <a href={`/watch/${item.videoId}`} target="nexify_player" class="relative aspect-video bg-white/5 overflow-hidden block rounded-t-[28px]">
             <img
               src={item.video.thumbnailUrl || FALLBACK_THUMB}
               alt={item.video.title}
@@ -177,7 +177,7 @@
                   e.preventDefault();
                   openInPlayerTab(item.video, item.currentTime);
                 }}
-                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-accent-glow"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full glass-pill-primary text-white text-xs font-semibold transition-all"
               >
                 <Play class="w-3.5 h-3.5 fill-current" />
                 <span>Resume</span>
@@ -187,7 +187,7 @@
                 type="button"
                 onclick={() => handleRemove(item.videoId)}
                 aria-label={`Remove ${item.video.title} from history`}
-                class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/15 text-slate-400 hover:text-rose-300 border border-white/10 hover:border-rose-500/30 transition-all"
+                class="p-2 rounded-full glass-pill text-slate-400 hover:text-rose-300 hover:border-rose-500/30 transition-all"
               >
                 <Trash2 class="w-4 h-4" />
               </button>
@@ -203,7 +203,7 @@
       </div>
     {/if}
   {:else}
-    <div class="glass-panel rounded-2xl p-12 text-center my-8">
+    <div class="glass-panel rounded-[32px] p-12 text-center my-8">
       <PlayCircle class="w-12 h-12 text-slate-600 mx-auto mb-3" />
       <h3 class="text-lg font-bold text-white mb-2">No unfinished videos</h3>
       <p class="text-sm text-slate-400 max-w-sm mx-auto mb-6">
@@ -211,7 +211,7 @@
       </p>
       <a
         href="/library"
-        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all shadow-accent-glow"
+        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glass-pill-primary text-white text-sm font-semibold transition-all"
       >
         <LayoutGrid class="w-4 h-4" />
         <span>Browse Gallery</span>

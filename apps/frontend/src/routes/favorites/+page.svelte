@@ -101,7 +101,7 @@
               page = 1;
               loadFavorites();
             }}
-            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-colors"
+            class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-500/80 hover:bg-rose-500 text-white border border-rose-400/30 transition-all"
           >
             <Check class="w-3.5 h-3.5" />
             <span>Confirm</span>
@@ -109,7 +109,7 @@
           <button
             type="button"
             onclick={() => (confirmingClear = false)}
-            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors"
+            class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-medium glass-pill text-slate-300 transition-all"
           >
             <X class="w-3.5 h-3.5" />
             <span>Cancel</span>
@@ -119,7 +119,7 @@
         <button
           type="button"
           onclick={() => (confirmingClear = true)}
-          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all"
+          class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 glass-pill border-rose-500/25 transition-all"
         >
           <Trash2 class="w-3.5 h-3.5" />
           <span>Clear All</span>
@@ -137,7 +137,7 @@
         value={search}
         oninput={(e) => handleSearchInput((e.target as HTMLInputElement).value)}
         placeholder="Search favorites by title or curator..."
-        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111923] border border-white/10 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 transition-colors"
+        class="w-full pl-10 pr-4 py-2.5 rounded-full glass-input text-sm text-slate-100 placeholder-slate-500 transition-all"
       />
     </div>
 
@@ -145,19 +145,19 @@
       value={sort}
       onchange={(e) => handleSortChange((e.target as HTMLSelectElement).value)}
       aria-label="Sort favorites"
-      class="px-3.5 py-2.5 rounded-xl bg-[#111923] border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-indigo-400"
+      class="px-4 py-2.5 rounded-full glass-pill text-sm text-slate-200 focus:outline-none cursor-pointer"
     >
-      <option value="newest">Newest Saved</option>
-      <option value="oldest">Oldest Saved</option>
-      <option value="title_asc">Title (A-Z)</option>
-      <option value="title_desc">Title (Z-A)</option>
+      <option value="newest" class="bg-[#241b4e] text-white">Newest Saved</option>
+      <option value="oldest" class="bg-[#241b4e] text-white">Oldest Saved</option>
+      <option value="title_asc" class="bg-[#241b4e] text-white">Title (A-Z)</option>
+      <option value="title_desc" class="bg-[#241b4e] text-white">Title (Z-A)</option>
     </select>
   </div>
 
   {#if loading}
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
       {#each Array(6) as _}
-        <div class="aspect-[2/3] rounded-2xl bg-[#111923] animate-pulse border border-white/[0.06]"></div>
+        <div class="aspect-[2/3] rounded-[28px] glass-card animate-pulse"></div>
       {/each}
     </div>
   {:else if videos.length > 0}
@@ -180,7 +180,7 @@
       </div>
     {/if}
   {:else}
-    <div class="glass-panel rounded-2xl p-12 text-center my-8">
+    <div class="glass-panel rounded-[32px] p-12 text-center my-8">
       <Heart class="w-12 h-12 text-slate-600 mx-auto mb-3" />
       <h3 class="text-lg font-bold text-white mb-2">
         {search ? 'No matching favorites' : 'Your favorites list is empty'}
@@ -192,7 +192,7 @@
       </p>
       <a
         href="/library"
-        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all shadow-accent-glow"
+        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glass-pill-primary text-white text-sm font-semibold transition-all"
       >
         <LayoutGrid class="w-4 h-4" />
         <span>Browse Gallery</span>

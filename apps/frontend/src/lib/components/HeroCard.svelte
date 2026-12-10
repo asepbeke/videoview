@@ -20,7 +20,7 @@
   let heroCurator = $derived(video?.username || 'Featured Curator');
 </script>
 
-<div class="relative w-full min-h-[300px] sm:h-[360px] rounded-3xl overflow-hidden bg-[#111923] border border-white/[0.08] shadow-card-soft">
+<div class="relative w-full min-h-[300px] sm:h-[360px] rounded-[32px] overflow-hidden glass-panel shadow-card-soft">
   <!-- Background Image with Dark Cinematic Vignette -->
   <div class="absolute inset-0">
     <img
@@ -29,8 +29,8 @@
       decoding="async"
       class="w-full h-full object-cover object-center brightness-90 contrast-105"
     />
-    <div class="absolute inset-0 bg-gradient-to-r from-[#090e15] via-[#090e15]/85 to-transparent w-[85%] sm:w-[75%]"></div>
-    <div class="absolute inset-0 bg-gradient-to-t from-[#090e15] via-transparent to-black/30"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-[#1b1246]/78 via-[#2a1b5e]/45 to-transparent w-[85%] sm:w-[75%]"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#1b1246]/75 via-transparent to-transparent"></div>
   </div>
 
   <!-- Content Layer -->
@@ -73,7 +73,7 @@
       <a
         href={video ? `/watch/${video.id}` : '/library'}
         target={video ? 'nexify_player' : undefined}
-        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all shadow-accent-glow whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3 rounded-full glass-pill-primary text-white font-semibold text-sm transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
       >
         <Play class="w-4 h-4 fill-current" />
         <span>Play Now</span>

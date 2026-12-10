@@ -41,7 +41,7 @@
             <a
               href={`/watch/${video.id}`}
               target="nexify_player"
-              class="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#111923] border border-white/[0.08] hover:border-indigo-400/50 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              class="group relative aspect-[16/10] rounded-[24px] overflow-hidden glass-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
             >
               <img
                 src={video.thumbnailUrl}
@@ -53,7 +53,7 @@
               <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
 
               <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-accent-glow">
+                <div class="w-11 h-11 rounded-full glass-pill-primary text-white flex items-center justify-center">
                   <Play class="w-4 h-4 fill-current ml-0.5" />
                 </div>
               </div>
@@ -79,7 +79,7 @@
               <a
                 href={`/watch/${video.id}`}
                 target="nexify_player"
-                class="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#111923] border border-white/[0.08] hover:border-indigo-400/50 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                class="group relative aspect-[16/10] rounded-[22px] overflow-hidden glass-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
               >
                 <img
                   src={video.thumbnailUrl}
@@ -91,7 +91,7 @@
                 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
 
                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-accent-glow">
+                  <div class="w-9 h-9 rounded-full glass-pill-primary text-white flex items-center justify-center">
                     <Play class="w-3.5 h-3.5 fill-current ml-0.5" />
                   </div>
                 </div>
@@ -113,7 +113,7 @@
           <a
             href={`/watch/${featuredVideo.id}`}
             target="nexify_player"
-            class="group relative flex flex-col justify-between w-full h-full min-h-[220px] rounded-3xl overflow-hidden bg-[#111923] border border-white/[0.08] hover:border-indigo-400/50 transition-all shadow-card-soft p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            class="group relative flex flex-col justify-between w-full h-full min-h-[220px] rounded-[32px] overflow-hidden glass-card p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
           >
             <img
               src={featuredVideo.thumbnailUrl}
@@ -131,7 +131,7 @@
             </div>
 
             <div class="relative z-10 my-auto flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <div class="w-14 h-14 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-accent-glow">
+              <div class="w-14 h-14 rounded-full glass-pill-primary text-white flex items-center justify-center">
                 <Play class="w-6 h-6 fill-current ml-1" />
               </div>
             </div>

@@ -145,24 +145,24 @@
         : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4'}
     >
       {#each Array(12) as _}
-        <div class="flex flex-col bg-[#111923] rounded-2xl overflow-hidden border border-white/[0.06] animate-pulse">
-          <div class={`w-full bg-slate-800/60 ${viewMode === 'portrait' ? 'aspect-[2/3]' : 'aspect-video'}`}></div>
-          <div class="p-3 space-y-2">
-            <div class="h-3.5 bg-slate-800/80 rounded w-5/6"></div>
-            <div class="h-3 bg-slate-800/40 rounded w-1/2"></div>
+        <div class="flex flex-col glass-card rounded-[28px] overflow-hidden animate-pulse">
+          <div class={`w-full bg-white/5 ${viewMode === 'portrait' ? 'aspect-[2/3]' : 'aspect-video'}`}></div>
+          <div class="p-3.5 space-y-2">
+            <div class="h-3.5 bg-white/10 rounded-full w-5/6"></div>
+            <div class="h-3 bg-white/5 rounded-full w-1/2"></div>
           </div>
         </div>
       {/each}
     </div>
   {:else if errorMsg}
-    <div class="glass-panel rounded-2xl p-10 text-center my-8">
+    <div class="glass-panel rounded-[32px] p-10 text-center my-8">
       <AlertCircle class="w-10 h-10 text-rose-400 mx-auto mb-3" />
       <h3 class="text-lg font-bold text-white mb-2">Failed to Load Gallery</h3>
       <p class="text-sm text-slate-400 max-w-sm mx-auto mb-6">{errorMsg}</p>
       <button
         type="button"
         onclick={() => loadVideos(currentPage)}
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all"
+        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glass-pill-primary text-white text-sm font-semibold transition-all"
       >
         <RefreshCw class="w-4 h-4" />
         <span>Retry</span>
@@ -188,7 +188,7 @@
       }}
     />
   {:else}
-    <div class="glass-panel rounded-2xl p-12 text-center my-8">
+    <div class="glass-panel rounded-[32px] p-12 text-center my-8">
       <AlertCircle class="w-12 h-12 text-slate-500 mx-auto mb-3" />
       <h3 class="text-lg font-bold text-white mb-2">No videos found</h3>
       <p class="text-sm text-slate-400 max-w-sm mx-auto mb-6">
@@ -197,7 +197,7 @@
       <button
         type="button"
         onclick={handleReset}
-        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all shadow-accent-glow"
+        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full glass-pill-primary text-white text-sm font-semibold transition-all"
       >
         <RefreshCw class="w-4 h-4" />
         <span>Reset All Filters</span>

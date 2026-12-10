@@ -15,11 +15,11 @@
   }
 </script>
 
-<header class="h-16 md:h-20 px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3 sm:gap-4 shrink-0 z-20 border-b border-white/[0.04]">
+<header class="h-16 md:h-20 mx-3 sm:mx-6 md:mx-8 mt-3 sm:mt-4 px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-4 shrink-0 z-20 glass-nav rounded-[28px]">
   <!-- Mobile Brand Mark -->
   <a
     href="/"
-    class="flex md:hidden items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-lg"
+    class="flex md:hidden items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded-full"
     aria-label="Nexify Home"
   >
     <svg viewBox="0 0 32 32" fill="none" class="w-7 h-7">
@@ -37,7 +37,7 @@
       bind:value={searchQuery}
       placeholder="Search videos, curators..."
       aria-label="Search videos"
-      class="w-full bg-[#111923] border border-white/10 rounded-xl sm:rounded-2xl pl-9 sm:pl-11 pr-9 py-2 sm:py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/25 transition-all"
+      class="w-full glass-input rounded-full pl-9 sm:pl-11 pr-9 py-2 sm:py-2.5 text-sm text-slate-100 placeholder-slate-500 transition-all"
     />
     {#if searchQuery}
       <button

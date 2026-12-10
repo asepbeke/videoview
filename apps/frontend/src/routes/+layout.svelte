@@ -17,7 +17,7 @@
   });
 </script>
 
-<div class="flex min-h-screen bg-[#090e15] text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+<div class="flex min-h-screen bg-transparent text-slate-100 font-sans selection:bg-violet-500 selection:text-white">
   {#if !isWatchPage}
     <!-- Desktop Navigation Sidebar -->
     <div class="hidden md:flex shrink-0">
@@ -26,7 +26,7 @@
   {/if}
 
   <!-- Main Application Shell -->
-  <div class="flex-1 flex flex-col min-w-0 bg-[#0c121b] min-h-screen">
+  <div class="flex-1 flex flex-col min-w-0 bg-transparent min-h-screen">
     {#if !isWatchPage}
       <TopBar />
     {/if}
@@ -45,11 +45,11 @@
     <div
       role="status"
       aria-live="polite"
-      class={`fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg backdrop-blur-md border transition-all ${
+      class={`fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium glass-deep shadow-2xl transition-all ${
         $toastStore.kind === 'error'
           ? 'bg-rose-950/90 text-rose-200 border-rose-500/40'
           : $toastStore.kind === 'info'
-          ? 'bg-slate-900/95 text-slate-200 border-white/15'
+          ? 'bg-[#101629]/85 text-slate-100 border-white/15'
           : 'bg-indigo-950/95 text-indigo-100 border-indigo-400/40'
       }`}
     >

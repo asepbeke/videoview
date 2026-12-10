@@ -25,7 +25,7 @@
     {#each categories as cat}
       <a
         href={`/library?search=${encodeURIComponent(cat.name)}`}
-        class="group relative rounded-xl overflow-hidden h-[74px] border border-white/[0.08] bg-[#141d28] flex items-center justify-center cursor-pointer shadow-sm hover:border-indigo-400/50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+        class="group relative rounded-[20px] overflow-hidden h-[74px] glass-card flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
       >
         <!-- Background Artwork -->
         <img

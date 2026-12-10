@@ -9,6 +9,8 @@
   ],
   "scripts": {
     "dev": "concurrently -n BACKEND,FRONTEND -c blue,cyan \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:rust": "cargo run --manifest-path apps/rust-backend/Cargo.toml",
+    "dev:all": "concurrently -n RUST,FRONTEND -c magenta,cyan \"npm run dev:rust\" \"npm run dev:frontend\"",
     "dev:backend": "npm --workspace=@cinelib/backend run dev",
     "dev:frontend": "npm --workspace=@cinelib/frontend run dev",
     "build:backend": "npm --workspace=@cinelib/backend run build",

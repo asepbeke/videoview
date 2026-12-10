@@ -27,9 +27,9 @@
   }
 </script>
 
-<article class="group relative flex flex-col bg-[#111923] rounded-2xl overflow-hidden border border-white/[0.08] hover:border-indigo-400/50 hover:shadow-card-soft transition-all duration-300">
+<article class="group relative flex flex-col glass-card rounded-[28px] overflow-hidden">
   <!-- Thumbnail Link -->
-  <div class={`relative w-full overflow-hidden bg-[#0d141f] ${layout === 'portrait' ? 'aspect-[2/3]' : 'aspect-video'}`}>
+  <div class={`relative w-full overflow-hidden rounded-t-[28px] bg-white/5 ${layout === 'portrait' ? 'aspect-[2/3]' : 'aspect-video'}`}>
     <a
       href={`/watch/${video.id}`}
       target={openInNewTab ? 'nexify_player' : undefined}
@@ -40,7 +40,7 @@
         }
       }}
       aria-label={`Watch ${video.title}`}
-      class="block w-full h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400"
+      class="block w-full h-full rounded-t-[28px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-400"
     >
       <img
         src={imgError || !video.thumbnailUrl ? FALLBACK_THUMB : video.thumbnailUrl}
@@ -56,7 +56,7 @@
 
       <!-- Hover Play CTA -->
       <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-        <div class="w-11 h-11 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-accent-glow transform scale-90 group-hover:scale-100 transition-transform duration-300">
+        <div class="w-12 h-12 rounded-full glass-pill-primary text-white flex items-center justify-center transform scale-90 group-hover:scale-100 transition-transform duration-300">
           <Play class="w-5 h-5 fill-current ml-0.5" />
         </div>
       </div>
@@ -65,11 +65,11 @@
     <!-- Top Overlay: Provider Tag + Favorite Button (Sibling to link, never clipped) -->
     <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 pointer-events-none">
       <div class="flex items-center gap-1 min-w-0 max-w-[calc(100%-38px)]">
-        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase bg-black/75 text-slate-200 border border-white/10 backdrop-blur-md truncate">
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase bg-black/60 text-slate-100 border border-white/15 backdrop-blur-md truncate">
           {video.provider}
         </span>
         {#if video.pageNumber && video.pageNumber > 0}
-          <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-black/75 text-indigo-300 border border-indigo-400/30 backdrop-blur-md shrink-0">
+          <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-black/60 text-sky-300 border border-sky-400/30 backdrop-blur-md shrink-0">
             P.{video.pageNumber}
           </span>
         {/if}
@@ -116,7 +116,7 @@
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open external source for ${video.title}`}
-          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-[10px] font-medium transition-colors shrink-0 min-h-[26px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full glass-pill text-slate-300 hover:text-white text-[10px] font-medium transition-all shrink-0 min-h-[26px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
         >
           <span>Source</span>
           <ExternalLink class="w-2.5 h-2.5" />
